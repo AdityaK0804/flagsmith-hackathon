@@ -1,0 +1,30 @@
+{
+  "name": "flagsmith-devproxy",
+  "version": "2.0.0",
+  "description": "Local reverse proxy, per-tab & Local-Evaluation flag overrides, statistical experiment auditor, multi-env drift matrix, and CLI for self-hosted Flagsmith.",
+  "type": "module",
+  "main": "dist/server.js",
+  "bin": {
+    "flagsmith-devproxy": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/cli.ts start",
+    "start": "node dist/cli.js start",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "dependencies": {
+    "@flagsmith/nodejs": "^9.5.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

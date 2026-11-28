@@ -1,0 +1,20 @@
+{
+  "name": "flagsmith-devproxy-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Flagsmith DevProxy & Experiment Inspector — Per-tab flag overrides, persona impersonation, chaos mode, and live experimentation health auditing for self-hosted Flagsmith.",
+  "workspaces": [
+    "packages/proxy",
+    "packages/inspector-ui",
+    "packages/demo-app"
+  ],
+  "scripts": {
+    "build:ui": "npm --workspace=packages/inspector-ui run build",
+    "build:proxy": "npm --workspace=packages/proxy run build",
+    "build:demo": "npm --workspace=packages/demo-app run build",
+    "build": "npm run build:ui && npm run build:proxy && npm run build:demo",
+    "dev:proxy": "npm --workspace=packages/proxy run dev",
+    "dev:demo": "npm --workspace=packages/demo-app run dev",
+    "test": "npm --workspace=packages/proxy run test"
+  }
+}
