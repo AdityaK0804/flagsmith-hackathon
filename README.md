@@ -191,6 +191,8 @@ docker compose down -v   # stop containers & wipe database for a clean cold star
 
 ## 📚 Project Documentation
 
+- **[User Guide (`docs/USER_GUIDE.md`)](./docs/USER_GUIDE.md)** — Plain-English guide for anyone (PMs, QA, judges, developers) with simple flowcharts and a zero-jargon cheat sheet for every tab & metric.
+- **[Developer & AI Agent Guide (`docs/DEVELOPER_GUIDE.md`)](./docs/DEVELOPER_GUIDE.md)** — Beginner-friendly explanation of how the codebase & math work (zero AI/ML background needed) **plus** a structured contract & API reference for AI coding agents.
 - **[Architecture & Statistical Design (`docs/ARCHITECTURE.md`)](./docs/ARCHITECTURE.md)** — Complete system design, Remote & Local Evaluation request sequences, Pearson χ² SRM & Bayesian Beta-Binomial math, and module map.
 - **[Competition, Track & Research Dossier (`docs/COMPETITION_AND_RESEARCH.md`)](./docs/COMPETITION_AND_RESEARCH.md)** — Toggle Wars Track 03 scorecard, Flagsmith 101 primer, and technical research on self-hosted Flagsmith `v2.295.2`.
 - **[Project Handoff & Demo Guide (`docs/HANDOFF.md`)](./docs/HANDOFF.md)** — Verification status, credentials, submission checklist, 2:30 demo video script, and Judge Q&A cheat sheet.
