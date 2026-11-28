@@ -1,21 +1,43 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   AlertTriangle,
   BarChart3,
+  Bug,
   CheckCircle2,
   Info,
+  Play,
   RotateCcw,
   Scale,
   ShieldAlert,
+  ZapOff,
 } from 'lucide-react';
 import type { AuditReport } from '../types';
 
 interface AuditorTabProps {
   audit: AuditReport;
   postApi: (path: string, body?: Record<string, unknown>) => Promise<unknown>;
+  onToast?: (msg: string) => void;
 }
 
-export function AuditorTab({ audit, postApi }: AuditorTabProps) {
+export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const runSim = async (scenario: 'healthy' | 'unstable' | 'typo' | 'srm', label: string) => {
+    setBusy(scenario);
+    try {
+      const res = (await postApi('/_devproxy/api/simulate', { scenario })) as {
+        flagsmithAcceptedEvents?: number;
+      };
+      onToast?.(
+        res.flagsmithAcceptedEvents
+          ? `${label} — Flagsmith Warehouse accepted ${res.flagsmithAcceptedEvents} native event(s)!`
+          : `${label} completed!`
+      );
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const scoreColor =
     audit.status === 'critical'
       ? 'text-rose-400 bg-rose-500/10 border-rose-500/30'
@@ -25,6 +47,47 @@ export function AuditorTab({ audit, postApi }: AuditorTabProps) {
 
   return (
     <section className="space-y-5">
+      {/* 1-Click Live Simulator Bar (so users never have to leave the Workbench!) */}
+      <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="text-xs font-bold text-white">1-Click Live Experiment &amp; Wiring Bug Simulator</div>
+          <div className="text-[11px] text-slate-400">
+            Sends real Flagsmith SDK traffic &amp; native Warehouse events through DevProxy — watch the diagnostics and Bayesian 95% CI update live.
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => void runSim('healthy', 'Simulated 40 healthy users')}
+            disabled={Boolean(busy)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-50"
+          >
+            <Play className="w-3.5 h-3.5" />
+            {busy === 'healthy' ? 'Simulating...' : 'Simulate 40 Healthy Users'}
+          </button>
+          <button
+            onClick={() => void runSim('unstable', 'Triggered Unstable ID bug')}
+            disabled={Boolean(busy)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 cursor-pointer disabled:opacity-50"
+          >
+            <Bug className="w-3.5 h-3.5" /> Unstable ID
+          </button>
+          <button
+            onClick={() => void runSim('typo', 'Triggered Event Name Typo + Orphan ID')}
+            disabled={Boolean(busy)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40 cursor-pointer disabled:opacity-50"
+          >
+            <ZapOff className="w-3.5 h-3.5" /> Event Typo
+          </button>
+          <button
+            onClick={() => void runSim('srm', 'Triggered Sample Ratio Mismatch (SRM)')}
+            disabled={Boolean(busy)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-fuchsia-600/20 hover:bg-fuchsia-600/30 text-fuchsia-300 border border-fuchsia-500/40 cursor-pointer disabled:opacity-50"
+          >
+            <Scale className="w-3.5 h-3.5" /> SRM Skew
+          </button>
+        </div>
+      </div>
+
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className={`p-5 rounded-2xl border ${scoreColor}`}>

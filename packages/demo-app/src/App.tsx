@@ -227,8 +227,9 @@ export default function App() {
 
   const trackConversion = async (eventName: string, plan: string) => {
     if (!envKey) return;
+    const variant = String(flags.pricing_cta_experiment?.value ?? 'control');
     try {
-      await fetch('/api/v1/events/', {
+      const res = await fetch('/api/v1/events/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -236,58 +237,47 @@ export default function App() {
           'X-DevProxy-Session': sessionId,
         },
         body: JSON.stringify({
-          event_name: eventName,
-          identifier: visitorId,
-          properties: {
-            plan,
-            pricing_variant: flags.pricing_cta_experiment?.value ?? 'control',
-          },
+          events: [
+            {
+              event_type: 'exposure',
+              event: 'flag_exposure',
+              identifier: visitorId,
+              feature_name: 'pricing_cta_experiment',
+              variant_key: variant,
+              timestamp: Date.now(),
+            },
+            {
+              event_type: 'custom',
+              event: eventName,
+              identifier: visitorId,
+              timestamp: Date.now(),
+            },
+          ],
         }),
       });
-      showToast(`Tracked "${eventName}" for ${plan} via DevProxy!`);
+      const json = res.ok ? ((await res.json()) as { accepted?: number }) : null;
+      showToast(
+        `Tracked "${eventName}" for ${plan} — Flagsmith Warehouse accepted ${json?.accepted ?? 0} event(s)!`
+      );
     } catch {
       showToast('Event tracking queued (upstream offline)');
     }
   };
 
-  // QA Scenario 1: Healthy 50/50 Traffic with real lift on annual_first (shows Bayesian CI!)
+  // QA Scenario 1: Healthy 50/50 Traffic with native Flagsmith Warehouse events + lift on annual_first
   const simulateHealthyTraffic = async () => {
     if (!envKey || busyAction) return;
     setBusyAction('healthy');
     try {
-      for (let i = 1; i <= 60; i++) {
-        const uid = `sim_healthy_${Date.now().toString(36)}_${i}`;
-        const res = await fetch('/api/v1/identities/', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Environment-Key': envKey,
-            'X-DevProxy-Session': `sim-ok-${i}`,
-          },
-          body: JSON.stringify({ identifier: uid, traits: [] }),
-        });
-        if (!res.ok) continue;
-        const data = await res.json();
-        const pricing = (data.flags || []).find(
-          (f: { feature?: { name?: string }; feature_state_value?: string }) =>
-            f.feature?.name === 'pricing_cta_experiment'
-        );
-        const variant = pricing?.feature_state_value || 'control';
-        // Realistic conversion rates: annual_first ~42%, monthly_first ~18%
-        const convertProb = variant === 'annual_first' ? 0.42 : 0.18;
-        if (Math.random() < convertProb) {
-          await fetch('/api/v1/events/', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-Environment-Key': envKey,
-              'X-DevProxy-Session': `sim-ok-${i}`,
-            },
-            body: JSON.stringify({ event_name: 'checkout_started', identifier: uid }),
-          });
-        }
-      }
-      showToast('Simulated 60 users! Check Experiment Auditor for Bayesian 95% Credible Intervals.');
+      const res = await fetch('/_devproxy/api/simulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenario: 'healthy' }),
+      });
+      const json = (await res.json()) as { flagsmithAcceptedEvents?: number };
+      showToast(
+        `Simulated 40 users! Flagsmith Warehouse accepted ${json.flagsmithAcceptedEvents ?? 0} events — inspect Bayesian 95% CI in Auditor.`
+      );
     } finally {
       setBusyAction(null);
     }
@@ -298,20 +288,11 @@ export default function App() {
     if (!envKey || busyAction) return;
     setBusyAction('unstable');
     try {
-      for (let i = 0; i < 4; i++) {
-        await fetch('/api/v1/identities/', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Environment-Key': envKey,
-            'X-DevProxy-Session': sessionId,
-          },
-          body: JSON.stringify({
-            identifier: `broken_rand_${Math.random().toString(36).slice(2, 8)}`,
-            traits: [],
-          }),
-        });
-      }
+      await fetch('/_devproxy/api/simulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenario: 'unstable' }),
+      });
       showToast('Triggered Unstable Identifier bug! Check Experiment Auditor.');
     } finally {
       setBusyAction(null);
@@ -323,17 +304,10 @@ export default function App() {
     if (!envKey || busyAction) return;
     setBusyAction('typo');
     try {
-      await fetch('/api/v1/events/', {
+      await fetch('/_devproxy/api/simulate', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Environment-Key': envKey,
-          'X-DevProxy-Session': sessionId,
-        },
-        body: JSON.stringify({
-          event_name: 'checkout_click_typo',
-          identifier: 'unexposed_orphan_user_99',
-        }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenario: 'typo' }),
       });
       showToast('Fired mismatched event "checkout_click_typo" — Auditor caught Event Mismatch + Orphan Conversion!');
     } finally {
@@ -341,38 +315,17 @@ export default function App() {
     }
   };
 
-  // QA Scenario 4: Sample Ratio Mismatch (SRM) via pinned override on 35 sessions
+  // QA Scenario 4: Sample Ratio Mismatch (SRM) via skewed exposures
   const triggerSrmBug = async () => {
     if (!envKey || busyAction) return;
     setBusyAction('srm');
     try {
-      await fetch('/_devproxy/api/overrides', {
+      await fetch('/_devproxy/api/simulate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sessionId: 'srm-skew-sim',
-          flagName: 'pricing_cta_experiment',
-          enabled: true,
-          value: 'annual_first',
-        }),
+        body: JSON.stringify({ scenario: 'srm' }),
       });
-      for (let i = 0; i < 36; i++) {
-        await fetch('/api/v1/identities/', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Environment-Key': envKey,
-            'X-DevProxy-Session': 'srm-skew-sim',
-          },
-          body: JSON.stringify({ identifier: `srm_user_${i}`, traits: [] }),
-        });
-      }
-      await fetch('/_devproxy/api/overrides/clear', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId: 'srm-skew-sim' }),
-      });
-      showToast('Simulated skewed 85/15 split — check Pearson χ² SRM Alert in Experiment Auditor!');
+      showToast('Simulated skewed split — check Pearson χ² SRM Alert in Experiment Auditor!');
     } finally {
       setBusyAction(null);
     }

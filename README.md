@@ -6,6 +6,7 @@
 
 Per-tab **Remote & Local Evaluation** overrides · **Pearson χ² SRM & Bayesian 95% Credible Interval** Experiment Auditor · **Multi-Environment Drift Matrix** · **Split-Screen A/B Preview** · **Persona & Chaos Lab** · **CI-Ready CLI**
 
+[![CI](https://github.com/AdityaK0804/flagsmith-hackathon/actions/workflows/ci.yml/badge.svg)](https://github.com/AdityaK0804/flagsmith-hackathon/actions/workflows/ci.yml)
 [![Toggle Wars](https://img.shields.io/badge/Toggle%20Wars-Track%2003%3A%20Open%20Source-6366f1?style=for-the-badge)](https://www.wemakedevs.org/hackathons/flagsmith)
 [![Flagsmith](https://img.shields.io/badge/Self--Hosted-Flagsmith%20v2.295+-10b981?style=for-the-badge)](https://github.com/Flagsmith/flagsmith)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Node%2022%20%2B%20React%2018-3b82f6?style=for-the-badge)](https://www.typescriptlang.org/)
@@ -24,19 +25,19 @@ Self-hosting open-source **Flagsmith** gives engineering teams full control over
 
 | Pain Point | What Goes Wrong Today | How Flagsmith DevProxy Solves It |
 | :--- | :--- | :--- |
-| **1. Shared Dev Collisions** | Toggling a flag in self-hosted Flagsmith mutates Postgres for *every* teammate sharing `Development`. | **Per-Tab Session Overrides (`X-DevProxy-Session`)** pin any boolean, remote config, or multivariate variation for *one tab only*. |
+| **1. Shared Dev Collisions** | Toggling a flag in self-hosted Flagsmith mutates Postgres for *every* teammate sharing `Development`. | **Per-Tab Session Overrides (`X-DevProxy-Session`)** pin any boolean, remote config, or multivariate variation for *one tab only* + **1-click Shareable Override Links**. |
 | **2. Blind Local Evaluation** | Backend SDKs (`@flagsmith/nodejs`, Python, Go, Java) evaluate `/api/v1/environment-document/` locally in-memory with zero local override tooling. | **Live Environment-Document Patching** intercepts `/api/v1/environment-document/` and pins multivariate weights (`100% / 0%`) so server-side SDKs pick up local overrides natively. |
-| **3. Silent Experiment Bugs** | Rotating visitor IDs, typo'd conversion event names, orphan IDs, and **Sample Ratio Mismatch (SRM)** look "green" while silently ruining days of A/B data. | **Live Statistical Experiment Auditor** syncs real experiment/metric rules from Flagsmith, catches all 6 wiring bugs, runs **Pearson χ² SRM tests**, and plots **Bayesian 95% Credible Intervals**. |
-| **4. 2 AM Environment Drift** | Spotting why `Staging` works and `Production` breaks requires manually flipping between Flagsmith environments. | **Multi-Env Drift Matrix** compares `Development \| Staging \| Production` side-by-side, exports GitOps `flags.yaml`, and includes a CI `diff --strict` CLI. |
+| **3. Silent Experiment Bugs** | Rotating visitor IDs, typo'd conversion event names, orphan IDs, and **Sample Ratio Mismatch (SRM)** look "green" while silently ruining days of A/B data. | **Live Statistical Experiment Auditor** syncs real experiment/metric rules from Flagsmith, ingests native `/api/v1/events/` (`202 Accepted`), runs **Pearson χ² SRM tests**, and plots **Bayesian 95% Credible Intervals**. |
+| **4. 2 AM Environment Drift** | Spotting why `Staging` works and `Production` breaks requires manually flipping between Flagsmith environments. | **Multi-Env Drift Matrix** compares `Development \| Staging \| Production`, offers **1-click Safe Sync** (with diff & Production confirmation), exports GitOps `flags.yaml`, and ships a CI `diff --strict` CLI. |
 | **5. Untested Outage Fallbacks** | Teams rarely test `defaultFlags` / `defaultFlagHandler` against a real `503` or slow Flagsmith server until an incident happens. | **Chaos Resilience Lab** injects `503 Offline`, `High Latency`, or `Flaky` faults targeted independently at Client Remote SDKs or Server Local Evaluation. |
 
 ---
 
-## 🚀 Quickstart (One Command)
+## 🚀 Quickstart (One Command, One Unified URL)
 
 ### Prerequisites
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine + Docker Compose v2)
-- Free local ports: **`4100`** (DevProxy Workbench + Demo App + Backend), **`8000`** (Self-Hosted Flagsmith), **`8001`** (Flagsmith Task Processor)
+- Free local ports: **`4100`** (Flagsmith DevProxy Unified Workbench) and **`8000` / `8001`** (Self-Hosted Flagsmith)
 
 ### 1. Clone & Start Everything
 
@@ -46,15 +47,15 @@ cd flagsmith-hackathon
 docker compose up --build
 ```
 
-Wait ~30–60 seconds on the first run for Flagsmith migrations and the idempotent auto-seeder to complete (`seeder exited with code 0`).
+Wait ~30–60 seconds on the first run until you see `seeder exited with code 0`.
 
-### 2. Open in Your Browser
+### 2. Open **One Unified URL** in Your Browser
 
-| App | Local URL | What You'll See |
-| :--- | :--- | :--- |
-| **DevProxy Workbench (6 Tabs)** | **`http://localhost:4100/_inspector/`** | Overrides, Statistical Auditor, Multi-Env Drift, Split-Screen A/B Preview, Personas & Chaos, Live Traffic |
-| **CloudScale SaaS Demo App** | **`http://localhost:4100/demo/`** | Official `@flagsmith/flagsmith` v12 frontend + `@flagsmith/nodejs` v9 Local Eval backend + floating DevTools widget |
-| **Self-Hosted Flagsmith UI** | **`http://localhost:8000`** | Open-source Flagsmith (`admin@devproxy.local` / `FlagsmithDevProxy123!`) pre-seeded with 3 envs, 5 flags, Enterprise segment & live Experiment |
+👉 **`http://localhost:4100`**
+
+Everything runs inside one unified Workbench — **Split-Screen A/B Preview** (with the embedded CloudScale Demo App & Local-Eval Backend), **1-Click Statistical Experiment Auditor**, **Flags & Local-Eval Overrides**, **Actionable Multi-Env Drift Sync**, **Personas & Chaos Lab**, and **Live Traffic**!
+
+*(Optional: inspect the underlying self-hosted Flagsmith server directly at `http://localhost:8000` — login `admin@devproxy.local` / `FlagsmithDevProxy123!` — or open the standalone demo app at `http://localhost:4100/demo/`.)*
 
 ---
 

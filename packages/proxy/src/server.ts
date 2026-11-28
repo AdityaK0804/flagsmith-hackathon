@@ -59,6 +59,39 @@ function readSeedConfig(seedConfigPath?: string): SeedConfig | null {
   }
 }
 
+/**
+ * Extracts custom conversion events from Flagsmith's native batched `/api/v1/events/`
+ * payload (`{ events: [{ event_type, event, identifier, timestamp }] }`) as well as
+ * simple flat payloads, ignoring pure `exposure` events so conversion counts stay exact.
+ */
+export function extractConversionEvents(body: unknown): Array<{ eventName: string; identifier?: string }> {
+  const items: Array<Record<string, unknown>> = Array.isArray(body)
+    ? body
+    : body && typeof body === 'object' && Array.isArray((body as { events?: unknown }).events)
+      ? ((body as { events: Array<Record<string, unknown>> }).events)
+      : body && typeof body === 'object'
+        ? [body as Record<string, unknown>]
+        : [];
+
+  const conversions: Array<{ eventName: string; identifier?: string }> = [];
+  for (const item of items) {
+    const evType = String(item.event_type || item.type || '').toLowerCase();
+    const rawName = String(item.event || item.event_name || item.name || '');
+    if (evType === 'exposure' || rawName === 'flag_exposure') continue;
+    const eventName = rawName || 'conversion_event';
+    const identifier =
+      typeof item.identifier === 'string'
+        ? item.identifier
+        : typeof item.identity === 'string'
+          ? item.identity
+          : typeof item.user_id === 'string'
+            ? item.user_id
+            : undefined;
+    conversions.push({ eventName, identifier });
+  }
+  return conversions;
+}
+
 export function createDevProxyServer(options: DevProxyOptions) {
   const app = express();
   let seedConfig = readSeedConfig(options.seedConfigPath);
@@ -75,7 +108,6 @@ export function createDevProxyServer(options: DevProxyOptions) {
   state.managementConnected = management.isConfigured();
   state.hasLocalEvalBackend = Boolean(seedConfig?.serverSideKey);
 
-  // Apply initial experiment metadata if seeded
   function syncSeedExperiments(cfg: SeedConfig | null) {
     if (cfg?.experimentMeta) {
       state.auditor.setConfiguredExperiments([
@@ -109,8 +141,17 @@ export function createDevProxyServer(options: DevProxyOptions) {
   );
   app.use(express.json({ limit: '2mb' }));
 
-  // Periodically check upstream health, seed config, and sync real Flagsmith experiments
+  // Embedded Node.js Backend running official @flagsmith/nodejs in Local Evaluation Mode
+  const demoBackend = createDemoBackendRouter({
+    proxyBaseUrl: `http://127.0.0.1:${options.port}`,
+    getServerSideKey: () => seedConfig?.serverSideKey ?? null,
+  });
+  app.use('/demo-api', demoBackend.router);
+
+  // Automatic health check, experiment sync, and cold-start flag discovery warmup
   let experimentsSynced = false;
+  let warmedUp = false;
+
   async function checkUpstreamHealth() {
     if (!seedConfig && options.seedConfigPath) {
       const fresh = readSeedConfig(options.seedConfigPath);
@@ -146,6 +187,37 @@ export function createDevProxyServer(options: DevProxyOptions) {
           state.notify();
         }
       }
+      // Warm up discoveredFlags automatically on cold start so Workbench is immediately populated!
+      if (ok && !warmedUp && state.seedEnvKey) {
+        warmedUp = true;
+        try {
+          const flagsRes = await fetch(`${state.upstreamUrl}/api/v1/flags/`, {
+            headers: { 'X-Environment-Key': state.seedEnvKey },
+            signal: AbortSignal.timeout(3000),
+          });
+          if (flagsRes.ok) {
+            const flags = (await flagsRes.json()) as FlagsmithFlagState[];
+            if (Array.isArray(flags)) {
+              state.recordDiscoveredFlags(flags, 'remote');
+            }
+          }
+          if (seedConfig?.serverSideKey) {
+            const docRes = await fetch(`${state.upstreamUrl}/api/v1/environment-document/`, {
+              headers: { 'X-Environment-Key': seedConfig.serverSideKey },
+              signal: AbortSignal.timeout(3000),
+            });
+            if (docRes.ok) {
+              const doc = (await docRes.json()) as FlagsmithEnvironmentDocument;
+              if (Array.isArray(doc.feature_states)) {
+                state.recordDiscoveredFlags(doc.feature_states, 'local-eval');
+              }
+            }
+          }
+          state.notify();
+        } catch {
+          warmedUp = false;
+        }
+      }
     } catch {
       if (state.upstreamReachable) {
         state.upstreamReachable = false;
@@ -156,14 +228,7 @@ export function createDevProxyServer(options: DevProxyOptions) {
   void checkUpstreamHealth();
   const healthTimer = setInterval(() => void checkUpstreamHealth(), 4000);
 
-  // Embedded Node.js Backend running official @flagsmith/nodejs in Local Evaluation Mode
-  const demoBackend = createDemoBackendRouter({
-    proxyBaseUrl: `http://127.0.0.1:${options.port}`,
-    getServerSideKey: () => seedConfig?.serverSideKey ?? null,
-  });
-  app.use('/demo-api', demoBackend.router);
-
-  // --- DevProxy Control, Drift, Push & Inspector API ---
+  // --- DevProxy Control, Drift, Sync, Simulate & Inspector API ---
   app.get('/_devproxy/health', (_req, res) => {
     res.json({
       ok: true,
@@ -223,6 +288,44 @@ export function createDevProxyServer(options: DevProxyOptions) {
     }
   });
 
+  // Actionable Drift Sync: copy flag enabled + value from sourceEnv -> targetEnv via Flagsmith Management API
+  app.post('/_devproxy/api/drift/sync', async (req, res) => {
+    const { flagName, sourceEnv, targetEnv, confirmProduction } = req.body ?? {};
+    if (!flagName || !sourceEnv || !targetEnv) {
+      res.status(400).json({ error: 'flagName, sourceEnv, and targetEnv are required' });
+      return;
+    }
+    if (String(targetEnv).toLowerCase().includes('prod') && !confirmProduction) {
+      res.status(400).json({
+        error: 'Syncing directly into Production requires confirmProduction: true',
+      });
+      return;
+    }
+    try {
+      const report = await management.fetchMultiEnvDrift();
+      const row = report.rows.find((r) => r.featureName === flagName);
+      if (!row) {
+        res.status(404).json({ error: `Flag "${flagName}" not found` });
+        return;
+      }
+      const src = row.environments[sourceEnv];
+      const dst = row.environments[targetEnv];
+      if (!src || !dst) {
+        res.status(400).json({ error: `Invalid source (${sourceEnv}) or target (${targetEnv}) environment` });
+        return;
+      }
+      const updated = await management.pushOverrideToFlagsmith(dst.environmentApiKey, flagName, {
+        enabled: src.enabled,
+        value: src.value,
+      });
+      res.json({ ok: true, updated, sourceEnv, targetEnv });
+    } catch (err) {
+      res.status(502).json({
+        error: err instanceof Error ? err.message : 'Failed to sync environment drift',
+      });
+    }
+  });
+
   app.post('/_devproxy/api/push', async (req, res) => {
     const { environmentApiKey, environmentName, flagName, enabled, value, confirmProduction } =
       req.body ?? {};
@@ -255,6 +358,138 @@ export function createDevProxyServer(options: DevProxyOptions) {
       res.status(502).json({
         error: err instanceof Error ? err.message : 'Failed to push override to Flagsmith',
       });
+    }
+  });
+
+  // Built-in 1-click Experiment & Wiring Bug Simulator (callable right inside the unified Workbench!)
+  app.post('/_devproxy/api/simulate', async (req, res) => {
+    const scenario = String(req.body?.scenario || 'healthy');
+    const envKey = state.seedEnvKey;
+    if (!envKey) {
+      res.status(503).json({ error: 'Flagsmith environment key not seeded yet' });
+      return;
+    }
+    const localBase = `http://127.0.0.1:${options.port}`;
+    const acceptedEvents = { count: 0 };
+
+    try {
+      if (scenario === 'healthy') {
+        const prefix = `sim_${Date.now().toString(36)}`;
+        for (let i = 1; i <= 40; i++) {
+          const uid = `${prefix}_${i}`;
+          const idRes = await fetch(`${localBase}/api/v1/identities/`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Environment-Key': envKey,
+              'X-DevProxy-Session': `sim-ok-${i}`,
+            },
+            body: JSON.stringify({ identifier: uid, traits: [] }),
+          });
+          if (!idRes.ok) continue;
+          const idData = (await idRes.json()) as FlagsmithIdentityResponse;
+          const pricing = (idData.flags || []).find(
+            (f) => f.feature?.name === 'pricing_cta_experiment'
+          );
+          const variant = String(pricing?.feature_state_value || 'annual_first');
+          const eventsBatch: Array<Record<string, unknown>> = [
+            {
+              event_type: 'exposure',
+              event: 'flag_exposure',
+              identifier: uid,
+              feature_name: 'pricing_cta_experiment',
+              variant_key: variant,
+              timestamp: Date.now(),
+            },
+          ];
+          const convertProb = variant === 'annual_first' ? 0.44 : 0.18;
+          if (Math.random() < convertProb) {
+            eventsBatch.push({
+              event_type: 'custom',
+              event: 'checkout_started',
+              identifier: uid,
+              timestamp: Date.now(),
+            });
+          }
+          const evRes = await fetch(`${localBase}/api/v1/events/`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Environment-Key': envKey,
+              'X-DevProxy-Session': `sim-ok-${i}`,
+            },
+            body: JSON.stringify({ events: eventsBatch }),
+          });
+          if (evRes.ok) {
+            const evJson = (await evRes.json()) as { accepted?: number };
+            acceptedEvents.count += evJson.accepted ?? 0;
+          }
+        }
+      } else if (scenario === 'unstable') {
+        for (let i = 1; i <= 4; i++) {
+          await fetch(`${localBase}/api/v1/identities/`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Environment-Key': envKey,
+              'X-DevProxy-Session': 'tab-buggy-demo',
+            },
+            body: JSON.stringify({
+              identifier: `broken_rand_${Math.random().toString(36).slice(2, 8)}`,
+              traits: [],
+            }),
+          });
+        }
+      } else if (scenario === 'typo') {
+        const evRes = await fetch(`${localBase}/api/v1/events/`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Environment-Key': envKey,
+            'X-DevProxy-Session': 'tab-typo-demo',
+          },
+          body: JSON.stringify({
+            events: [
+              {
+                event_type: 'custom',
+                event: 'checkout_click_typo',
+                identifier: 'unexposed_orphan_user_99',
+                timestamp: Date.now(),
+              },
+            ],
+          }),
+        });
+        if (evRes.ok) {
+          const evJson = (await evRes.json()) as { accepted?: number };
+          acceptedEvents.count += evJson.accepted ?? 0;
+        }
+      } else if (scenario === 'srm') {
+        state.setOverride('srm-skew-sim', 'pricing_cta_experiment', {
+          enabled: true,
+          value: 'annual_first',
+        });
+        for (let i = 1; i <= 34; i++) {
+          await fetch(`${localBase}/api/v1/identities/`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Environment-Key': envKey,
+              'X-DevProxy-Session': 'srm-skew-sim',
+            },
+            body: JSON.stringify({ identifier: `srm_user_${Date.now().toString(36)}_${i}`, traits: [] }),
+          });
+        }
+        state.clearOverride('srm-skew-sim');
+      }
+
+      res.json({
+        ok: true,
+        scenario,
+        flagsmithAcceptedEvents: acceptedEvents.count,
+        audit: state.auditor.getReport(),
+      });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Simulation failed' });
     }
   });
 
@@ -373,7 +608,7 @@ export function createDevProxyServer(options: DevProxyOptions) {
               ? 'analytics'
               : 'other';
 
-    // 1. Chaos / Fault Injection (respecting target: all | client | local-eval)
+    // 1. Chaos / Fault Injection
     const chaos = state.getChaos();
     const chaosMatchesTarget =
       chaos.target === 'all' ||
@@ -436,31 +671,11 @@ export function createDevProxyServer(options: DevProxyOptions) {
     // 3. Parse Conversion / Experiment Events for Statistical Health Auditor
     let eventName: string | undefined;
     if (isEvents && req.method === 'POST') {
-      const b = req.body as Record<string, unknown> | Array<Record<string, unknown>> | undefined;
-      const items: Array<Record<string, unknown>> = Array.isArray(b)
-        ? b
-        : b && Array.isArray((b as { events?: unknown }).events)
-          ? ((b as { events: Array<Record<string, unknown>> }).events)
-          : b && typeof b === 'object'
-            ? [b]
-            : [];
-
-      for (const item of items) {
-        // Ignore pure exposure events when counting conversions
-        const evType = String(item.event_type || item.type || '');
-        if (evType === 'exposure' || evType === 'flag_exposure') continue;
-        const name = String(item.event_name || item.event || item.name || 'conversion_event');
-        const id =
-          typeof item.identifier === 'string'
-            ? item.identifier
-            : typeof item.identity === 'string'
-              ? item.identity
-              : typeof item.user_id === 'string'
-                ? item.user_id
-                : undefined;
-        eventName = name;
-        if (id) observedIdentifier = id;
-        state.auditor.recordConversionEvent(name, id, 1);
+      const conversions = extractConversionEvents(req.body);
+      for (const conv of conversions) {
+        eventName = conv.eventName;
+        if (conv.identifier) observedIdentifier = conv.identifier;
+        state.auditor.recordConversionEvent(conv.eventName, conv.identifier, 1);
       }
     }
 
@@ -563,6 +778,11 @@ export function createDevProxyServer(options: DevProxyOptions) {
         overridesApplied = transformed.overridesApplied;
       }
 
+      const acceptedSummary =
+        isEvents && parsed && typeof parsed === 'object' && 'accepted' in (parsed as Record<string, unknown>)
+          ? `Flagsmith Warehouse accepted ${(parsed as { accepted: number }).accepted} event(s)`
+          : undefined;
+
       state.addTraffic({
         id: `req-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         timestamp: new Date().toISOString(),
@@ -582,9 +802,11 @@ export function createDevProxyServer(options: DevProxyOptions) {
         eventName,
         rawSummary: activePersona
           ? `Persona: ${activePersona.name}`
-          : isEnvDoc
-            ? `Local Evaluation Environment Document (${diffs?.length ?? 0} flags)`
-            : undefined,
+          : acceptedSummary
+            ? acceptedSummary
+            : isEnvDoc
+              ? `Local Evaluation Environment Document (${diffs?.length ?? 0} flags)`
+              : undefined,
       });
 
       res
@@ -644,7 +866,6 @@ export function createDevProxyServer(options: DevProxyOptions) {
     res.redirect('/_inspector/');
   });
 
-  // HTTP + WebSocket Server
   const server = http.createServer(app);
   const wss = new WebSocketServer({ server, path: '/_devproxy/ws' });
 

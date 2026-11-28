@@ -51,7 +51,6 @@ async function api(urlPath, { method = 'GET', token, body } = {}) {
 async function run() {
   await waitForFlagsmith();
 
-  // Preserve existing keys if config already exists on volume
   let existingConfig = {};
   try {
     if (fs.existsSync(OUTPUT_PATH)) {
@@ -108,7 +107,7 @@ async function run() {
     console.log(`[seeder] Created organisation: ${org.name} (id=${org.id})`);
   }
 
-  // 3. Organisation Master API Key (for DevProxy Management API drift & push)
+  // 3. Organisation Master API Key (for DevProxy Management API drift, push & sync)
   let masterApiKey = existingConfig.masterApiKey || null;
   if (!masterApiKey) {
     const mkRes = await api(`/api/v1/organisations/${org.id}/master-api-keys/`, {
@@ -119,8 +118,6 @@ async function run() {
     if (mkRes.ok && mkRes.data?.key) {
       masterApiKey = mkRes.data.key;
       console.log('[seeder] Created Organisation Master API Key for DevProxy Management API');
-    } else {
-      console.warn('[seeder] Master API key creation response:', mkRes.status, mkRes.data);
     }
   }
 
@@ -166,7 +163,7 @@ async function run() {
   const stagingEnv = await ensureEnv('Staging');
   const prodEnv = await ensureEnv('Production');
 
-  // 6. Server-Side Environment Key for Development (Local Evaluation Mode!)
+  // 6. Server-Side Environment Key for Development (Local Evaluation Mode)
   let serverSideKey = existingConfig.serverSideKey || null;
   if (!serverSideKey) {
     const skRes = await api(`/api/v1/environments/${devEnv.api_key}/api-keys/`, {
@@ -177,8 +174,6 @@ async function run() {
     if (skRes.ok && skRes.data?.key) {
       serverSideKey = skRes.data.key;
       console.log(`[seeder] Created Server-Side Key for Local Evaluation (${serverSideKey.slice(0, 12)}...)`);
-    } else {
-      console.warn('[seeder] Server-side key creation warning:', skRes.status, skRes.data);
     }
   }
 
@@ -193,50 +188,90 @@ async function run() {
   });
   console.log(`[seeder] Experimentation Postgres warehouse status: ${wh.status}`);
 
-  // 8. Seed 5 Features (2 Multivariate + 3 Standard/Remote Config)
+  // 8. Seed 5 Features (creating keyed multivariate options via mv-options so Flagsmith Experimentation records exposures cleanly!)
   const existingFeaturesRes = await api(`/api/v1/projects/${project.id}/features/`, { token });
   const existingFeatures = existingFeaturesRes.data?.results || [];
   const featureByName = new Map(existingFeatures.map((f) => [f.name, f]));
 
-  async function ensureFeature(spec) {
-    if (featureByName.has(spec.name)) return featureByName.get(spec.name);
-    const created = await api(`/api/v1/projects/${project.id}/features/`, {
-      method: 'POST',
-      token,
-      body: spec,
-    });
-    if (created.ok) {
+  async function ensureFeature(spec, keyedOptions = []) {
+    let feat = featureByName.get(spec.name);
+    if (!feat) {
+      const created = await api(`/api/v1/projects/${project.id}/features/`, {
+        method: 'POST',
+        token,
+        body: spec,
+      });
+      if (!created.ok) {
+        console.warn(`[seeder] Feature ${spec.name} warning:`, created.status, created.data);
+        return null;
+      }
+      feat = created.data;
+      featureByName.set(spec.name, feat);
       console.log(`[seeder] Created feature: ${spec.name} (${spec.type || 'STANDARD'})`);
-      featureByName.set(spec.name, created.data);
-      return created.data;
     }
-    console.warn(`[seeder] Feature ${spec.name} warning:`, created.status, created.data);
-    return null;
+
+    if (keyedOptions.length > 0) {
+      const existingMvRes = await api(
+        `/api/v1/projects/${project.id}/features/${feat.id}/mv-options/`,
+        { token }
+      );
+      const existingMvs = existingMvRes.data?.results || [];
+      if (existingMvs.length === 0) {
+        const createdOpts = [];
+        for (const opt of keyedOptions) {
+          const optRes = await api(
+            `/api/v1/projects/${project.id}/features/${feat.id}/mv-options/`,
+            {
+              method: 'POST',
+              token,
+              body: { ...opt, feature: feat.id },
+            }
+          );
+          if (optRes.ok) {
+            createdOpts.push(optRes.data);
+            console.log(
+              `[seeder] Added keyed mv-option on ${spec.name}: value=${opt.string_value}, key=${optRes.data?.key}`
+            );
+          } else {
+            console.warn(`[seeder] mv-option warning on ${spec.name}:`, optRes.status, optRes.data);
+          }
+        }
+        feat = { ...feat, multivariate_options: createdOpts };
+      } else {
+        feat = { ...feat, multivariate_options: existingMvs };
+      }
+    }
+
+    return feat;
   }
 
-  const pricingExpFeature = await ensureFeature({
-    name: 'pricing_cta_experiment',
-    type: 'MULTIVARIATE',
-    default_enabled: true,
-    initial_value: 'control',
-    description: 'A/B test: Annual-first vs Monthly-first pricing cards',
-    multivariate_options: [
+  const pricingExpFeature = await ensureFeature(
+    {
+      name: 'pricing_cta_experiment',
+      type: 'MULTIVARIATE',
+      default_enabled: true,
+      initial_value: 'control',
+      description: 'A/B test: Annual-first vs Monthly-first pricing cards',
+    },
+    [
       { type: 'unicode', string_value: 'annual_first', key: 'annual_first', default_percentage_allocation: 50 },
       { type: 'unicode', string_value: 'monthly_first', key: 'monthly_first', default_percentage_allocation: 50 },
-    ],
-  });
+    ]
+  );
 
-  await ensureFeature({
-    name: 'hero_headline_experiment',
-    type: 'MULTIVARIATE',
-    default_enabled: true,
-    initial_value: 'ship_faster',
-    description: 'A/B test: Developer velocity vs zero-downtime release messaging',
-    multivariate_options: [
+  await ensureFeature(
+    {
+      name: 'hero_headline_experiment',
+      type: 'MULTIVARIATE',
+      default_enabled: true,
+      initial_value: 'ship_faster',
+      description: 'A/B test: Developer velocity vs zero-downtime release messaging',
+    },
+    [
       { type: 'unicode', string_value: 'ship_faster', key: 'ship_faster', default_percentage_allocation: 50 },
       { type: 'unicode', string_value: 'zero_downtime', key: 'zero_downtime', default_percentage_allocation: 50 },
-    ],
-  });
+    ]
+  );
 
   const enterpriseBanner = await ensureFeature({
     name: 'enterprise_concierge_banner',
@@ -337,7 +372,7 @@ async function run() {
     console.log('[seeder] Attached enterprise_customers segment override across environments');
   }
 
-  // 10. Create Realistic Intentional Drift in Production vs Staging/Dev (for Multi-Env Drift Matrix!)
+  // 10. Intentional Realistic Drift in Production vs Staging/Dev (for Multi-Env Drift Matrix!)
   async function patchEnvFeatureState(envApiKey, featureId, patch) {
     const listRes = await api(
       `/api/v1/environments/${envApiKey}/featurestates/?feature=${featureId}`,
@@ -367,7 +402,6 @@ async function run() {
     });
   }
   if (pricingExpFeature) {
-    // Drift multivariate weights in Production: 80/20 vs 50/50 in Dev/Staging
     const prodStates = await api(
       `/api/v1/environments/${prodEnv.api_key}/featurestates/?feature=${pricingExpFeature.id}`,
       { token }
@@ -375,7 +409,11 @@ async function run() {
     const baseState = (prodStates.data?.results || []).find(
       (s) => s.feature_segment === null && s.identity === null
     );
-    if (baseState && Array.isArray(baseState.multivariate_feature_state_values) && baseState.multivariate_feature_state_values.length >= 2) {
+    if (
+      baseState &&
+      Array.isArray(baseState.multivariate_feature_state_values) &&
+      baseState.multivariate_feature_state_values.length >= 2
+    ) {
       const mvs = baseState.multivariate_feature_state_values.map((mv, idx) => ({
         ...mv,
         percentage_allocation: idx === 0 ? 80 : 20,
@@ -392,7 +430,7 @@ async function run() {
   }
   console.log('[seeder] Configured realistic Staging vs Production drift for Drift Matrix demo');
 
-  // 11. Seed Real Flagsmith Experiment Metric & Experiment in Development
+  // 11. Real Flagsmith Experiment Metric & Started Experiment in Development
   let metricId = null;
   const metricsRes = await api(
     `/api/v1/environments/${devEnv.api_key}/experiment-metrics/`,
@@ -418,8 +456,6 @@ async function run() {
     if (createdMetric.ok) {
       checkoutMetric = createdMetric.data;
       console.log(`[seeder] Created Flagsmith Experiment Metric: Checkout Started (id=${checkoutMetric.id})`);
-    } else {
-      console.warn('[seeder] Experiment metric creation warning:', createdMetric.status, createdMetric.data);
     }
   }
   metricId = checkoutMetric?.id || null;
@@ -463,7 +499,6 @@ async function run() {
       if (createdExp.ok) {
         pricingExp = createdExp.data;
         console.log(`[seeder] Created Flagsmith Experiment: ${pricingExp.name} (id=${pricingExp.id})`);
-        // Attempt to start the experiment automatically
         const startRes = await api(
           `/api/v1/environments/${devEnv.api_key}/experiments/${pricingExp.id}/start/`,
           { method: 'POST', token, body: {} }
@@ -476,7 +511,7 @@ async function run() {
     experimentId = pricingExp?.id || null;
   }
 
-  // 12. Write shared bootstrap config (kept in Docker volume, never committed to git)
+  // 12. Write shared bootstrap config into Docker volume
   fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
   const output = {
     environmentKey: devEnv.api_key,

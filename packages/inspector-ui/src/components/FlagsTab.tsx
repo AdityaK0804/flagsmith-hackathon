@@ -7,6 +7,7 @@ import {
   Flag,
   RotateCcw,
   Server,
+  Share2,
   Upload,
   Globe,
 } from 'lucide-react';
@@ -82,6 +83,16 @@ flagsmith = Flagsmith(
     onToast('Exported devproxy-overrides.json');
   };
 
+  const handleShareLink = () => {
+    const payload = Object.keys(sessionOverrides).length > 0
+      ? { [selectedSession]: sessionOverrides }
+      : state.overrides;
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    const shareUrl = `${window.location.origin}/_inspector/?import=${encodeURIComponent(encoded)}`;
+    void navigator.clipboard.writeText(shareUrl);
+    onToast('Copied shareable override URL — teammates can open it to load these exact flags!');
+  };
+
   const handlePushConfirm = async () => {
     if (!pushModal) return;
     setPushing(true);
@@ -116,7 +127,7 @@ flagsmith = Flagsmith(
               Auto-Discovered Flagsmith Flags ({state.discoveredFlags.length})
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Overrides apply only to <span className="font-mono text-indigo-300">{selectedSession}</span> — self-hosted Flagsmith stays untouched until you click <strong>Push to Flagsmith</strong>.
+              Overrides apply only to <span className="font-mono text-indigo-300">{selectedSession}</span> — self-hosted Flagsmith stays untouched until you click <strong>Push</strong>.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -126,6 +137,14 @@ flagsmith = Flagsmith(
             >
               <Code2 className="w-3.5 h-3.5 text-indigo-400" /> SDK Snippets
             </button>
+            {totalOverridesCount > 0 && (
+              <button
+                onClick={handleShareLink}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-600 hover:text-white cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5" /> Share Link
+              </button>
+            )}
             <button
               onClick={handleExportJson}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer"

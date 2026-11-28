@@ -1,17 +1,29 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRightLeft,
   CheckCircle2,
   Download,
   GitCompare,
   RefreshCw,
 } from 'lucide-react';
-import type { MultiEnvDriftReport } from '../types';
+import type { MultiEnvDriftReport, MultiEnvFlagRow } from '../types';
 
-export function DriftTab() {
+interface DriftTabProps {
+  onToast?: (msg: string) => void;
+}
+
+export function DriftTab({ onToast }: DriftTabProps) {
   const [report, setReport] = useState<MultiEnvDriftReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [onlyDrifted, setOnlyDrifted] = useState(false);
+  const [syncModal, setSyncModal] = useState<{
+    row: MultiEnvFlagRow;
+    sourceEnv: string;
+    targetEnv: string;
+  } | null>(null);
+  const [confirmProd, setConfirmProd] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   const loadDrift = useCallback(async () => {
     setLoading(true);
@@ -29,7 +41,38 @@ export function DriftTab() {
     void loadDrift();
   }, [loadDrift]);
 
+  const handleSyncConfirm = async () => {
+    if (!syncModal) return;
+    setSyncing(true);
+    try {
+      const res = await fetch('/_devproxy/api/drift/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          flagName: syncModal.row.featureName,
+          sourceEnv: syncModal.sourceEnv,
+          targetEnv: syncModal.targetEnv,
+          confirmProduction: confirmProd,
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (json.ok) {
+        onToast?.(
+          `Synced "${syncModal.row.featureName}" from ${syncModal.sourceEnv} → ${syncModal.targetEnv}!`
+        );
+        setSyncModal(null);
+        setConfirmProd(false);
+        await loadDrift();
+      } else {
+        onToast?.(`Sync blocked: ${json.error || 'Unknown error'}`);
+      }
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const rows = (report?.rows || []).filter((r) => (onlyDrifted ? r.hasDrift : true));
+  const envs = report?.environmentOrder || [];
 
   return (
     <section className="space-y-4">
@@ -44,7 +87,7 @@ export function DriftTab() {
               )}
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Live comparison across all self-hosted Flagsmith environments — spot 2 AM Staging vs. Production mismatches instantly.
+              Compare self-hosted environments side-by-side, sync drifted flags safely with diff confirmation, or export GitOps <code className="text-indigo-300">flags.yaml</code>.
             </p>
           </div>
 
@@ -87,11 +130,12 @@ export function DriftTab() {
                 <tr className="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400">
                   <th className="py-3 px-5">Feature Flag</th>
                   <th className="py-3 px-4">Status</th>
-                  {(report?.environmentOrder || []).map((env) => (
+                  {envs.map((env) => (
                     <th key={env} className="py-3 px-4">
                       {env}
                     </th>
                   ))}
+                  <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/80 text-xs">
@@ -122,9 +166,14 @@ export function DriftTab() {
                         </span>
                       )}
                     </td>
-                    {(report?.environmentOrder || []).map((envName) => {
+                    {envs.map((envName) => {
                       const snap = row.environments[envName];
-                      if (!snap) return <td key={envName} className="py-3.5 px-4 text-slate-600">—</td>;
+                      if (!snap)
+                        return (
+                          <td key={envName} className="py-3.5 px-4 text-slate-600">
+                            —
+                          </td>
+                        );
                       const weights = Object.entries(snap.multivariateWeights);
                       return (
                         <td key={envName} className="py-3.5 px-4 align-top font-mono">
@@ -157,6 +206,23 @@ export function DriftTab() {
                         </td>
                       );
                     })}
+                    <td className="py-3.5 px-4 align-top text-right">
+                      {row.hasDrift && envs.length >= 2 && (
+                        <button
+                          onClick={() => {
+                            const defaultSrc = envs.includes('Staging') ? 'Staging' : envs[0];
+                            const defaultDst = envs.includes('Production')
+                              ? 'Production'
+                              : envs[envs.length - 1];
+                            setConfirmProd(false);
+                            setSyncModal({ row, sourceEnv: defaultSrc, targetEnv: defaultDst });
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-600 hover:text-white cursor-pointer"
+                        >
+                          <ArrowRightLeft className="w-3 h-3" /> Sync
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -164,6 +230,113 @@ export function DriftTab() {
           </div>
         )}
       </div>
+
+      {/* Actionable Drift Sync Confirmation Modal */}
+      {syncModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-6 space-y-4 shadow-2xl">
+            <h3 className="text-base font-bold text-white">
+              Sync Flag Across Self-Hosted Environments
+            </h3>
+            <p className="text-xs text-slate-400">
+              Copy <code className="text-indigo-300">{syncModal.row.featureName}</code> enabled state
+              and remote value via Flagsmith&apos;s Management API.
+            </p>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label className="text-[10px] uppercase text-slate-400 font-semibold">Source</label>
+                <select
+                  value={syncModal.sourceEnv}
+                  onChange={(e) => setSyncModal({ ...syncModal, sourceEnv: e.target.value })}
+                  className="mt-1 w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-100"
+                >
+                  {envs.map((e) => (
+                    <option key={e} value={e}>
+                      {e}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-[10px] uppercase text-slate-400 font-semibold">Target</label>
+                <select
+                  value={syncModal.targetEnv}
+                  onChange={(e) => {
+                    setConfirmProd(false);
+                    setSyncModal({ ...syncModal, targetEnv: e.target.value });
+                  }}
+                  className="mt-1 w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-100"
+                >
+                  {envs.map((e) => (
+                    <option key={e} value={e}>
+                      {e}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {(() => {
+              const srcSnap = syncModal.row.environments[syncModal.sourceEnv];
+              const dstSnap = syncModal.row.environments[syncModal.targetEnv];
+              return (
+                <div className="grid grid-cols-2 gap-3 text-xs font-mono">
+                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                    <div className="text-[10px] uppercase text-slate-500 mb-1">
+                      Target Before ({syncModal.targetEnv})
+                    </div>
+                    <div>enabled: {String(dstSnap?.enabled)}</div>
+                    <div>value: {String(dstSnap?.value)}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200">
+                    <div className="text-[10px] uppercase text-emerald-400 mb-1">
+                      Target After (from {syncModal.sourceEnv})
+                    </div>
+                    <div>enabled: {String(srcSnap?.enabled)}</div>
+                    <div>value: {String(srcSnap?.value)}</div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {syncModal.targetEnv.toLowerCase().includes('prod') && (
+              <label className="flex items-start gap-2 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={confirmProd}
+                  onChange={(e) => setConfirmProd(e.target.checked)}
+                  className="mt-0.5 accent-rose-500"
+                />
+                <span>
+                  I understand this writes directly to <strong>Production</strong> in self-hosted
+                  Flagsmith.
+                </span>
+              </label>
+            )}
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                onClick={() => setSyncModal(null)}
+                className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => void handleSyncConfirm()}
+                disabled={
+                  syncing ||
+                  syncModal.sourceEnv === syncModal.targetEnv ||
+                  (syncModal.targetEnv.toLowerCase().includes('prod') && !confirmProd)
+                }
+                className="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer disabled:opacity-40"
+              >
+                {syncing ? 'Syncing...' : 'Confirm & Sync'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

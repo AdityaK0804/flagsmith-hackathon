@@ -15,12 +15,11 @@ import {
 import { AuditorTab } from './components/AuditorTab';
 import { DriftTab } from './components/DriftTab';
 import { FlagsTab } from './components/FlagsTab';
+import { JudgeTourBanner, type WorkbenchTab } from './components/JudgeTourBanner';
 import { PersonasChaosTab } from './components/PersonasChaosTab';
 import { SplitPreviewTab } from './components/SplitPreviewTab';
 import { TrafficTab } from './components/TrafficTab';
 import type { ProxyStateSnapshot } from './types';
-
-type TabKey = 'flags' | 'audit' | 'drift' | 'split' | 'personas' | 'traffic';
 
 async function postApi(path: string, body: Record<string, unknown> = {}) {
   const res = await fetch(path, {
@@ -34,14 +33,35 @@ async function postApi(path: string, body: Record<string, unknown> = {}) {
 export default function App() {
   const [state, setState] = useState<ProxyStateSnapshot | null>(null);
   const [wsConnected, setWsConnected] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabKey>('flags');
+  const [activeTab, setActiveTab] = useState<WorkbenchTab>('split');
   const [selectedSession, setSelectedSession] = useState<string>('default');
+  const [showTour, setShowTour] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast(null), 3500);
+    window.setTimeout(() => setToast(null), 4000);
   };
+
+  // Support 1-click shareable override links: /_inspector/?import=<base64>
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const imported = params.get('import');
+      if (imported) {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(imported))));
+        if (decoded && typeof decoded === 'object') {
+          void postApi('/_devproxy/api/overrides/import', { overrides: decoded }).then(() => {
+            setActiveTab('flags');
+            showToast('Imported shared local flag overrides from URL!');
+            window.history.replaceState({}, '', window.location.pathname);
+          });
+        }
+      }
+    } catch {
+      // ignore invalid import param
+    }
+  }, []);
 
   useEffect(() => {
     let ws: WebSocket | null = null;
@@ -127,7 +147,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Header */}
+      {/* Unified Header */}
       <header className="border-b border-slate-800/80 bg-slate-900/75 backdrop-blur sticky top-0 z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -140,7 +160,7 @@ export default function App() {
                   Flagsmith DevProxy
                 </h1>
                 <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-                  Workbench v2.0
+                  Workbench v3.0
                 </span>
               </div>
               <div className="flex items-center gap-3 text-xs text-slate-400">
@@ -150,7 +170,7 @@ export default function App() {
                       state.upstreamReachable ? 'bg-emerald-400' : 'bg-rose-500'
                     }`}
                   />
-                  Self-Hosted Flagsmith
+                  Self-Hosted Flagsmith Connected
                 </span>
                 <span className="hidden sm:inline-flex items-center gap-1">
                   <span
@@ -158,7 +178,7 @@ export default function App() {
                       wsConnected ? 'bg-emerald-400 animate-pulse' : 'bg-slate-600'
                     }`}
                   />
-                  {wsConnected ? 'WS Live' : 'Reconnecting'}
+                  {wsConnected ? 'Live' : 'Reconnecting'}
                 </span>
               </div>
             </div>
@@ -188,25 +208,33 @@ export default function App() {
               href="/demo/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
             >
-              Demo App <ExternalLink className="w-3.5 h-3.5" />
+              Popout Demo <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col gap-5">
+      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col gap-5">
+        {showTour && (
+          <JudgeTourBanner
+            activeTab={activeTab}
+            onSelectTab={setActiveTab}
+            onDismiss={() => setShowTour(false)}
+          />
+        )}
+
         {/* Nav Tabs + Session Selector */}
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <div className="flex flex-wrap bg-slate-900 border border-slate-800 rounded-xl p-1 gap-1 self-start">
             {(
               [
-                { key: 'flags', label: 'Flags & Overrides', icon: Sliders, badge: totalOverridesCount },
-                { key: 'audit', label: 'Experiment Auditor', icon: ShieldCheck, badge: issueCount },
-                { key: 'drift', label: 'Multi-Env Drift', icon: GitCompare, badge: 0 },
                 { key: 'split', label: 'Split A/B Preview', icon: Columns2, badge: 0 },
+                { key: 'audit', label: 'Experiment Auditor', icon: ShieldCheck, badge: issueCount },
+                { key: 'flags', label: 'Flags & Overrides', icon: Sliders, badge: totalOverridesCount },
+                { key: 'drift', label: 'Multi-Env Drift', icon: GitCompare, badge: 0 },
                 { key: 'personas', label: 'Personas & Chaos', icon: Users, badge: state.chaos.enabled ? 1 : 0 },
                 { key: 'traffic', label: 'Live Traffic', icon: Activity, badge: state.recentTraffic.length },
               ] as const
@@ -259,6 +287,10 @@ export default function App() {
           )}
         </div>
 
+        {activeTab === 'split' && <SplitPreviewTab state={state} postApi={postApi} />}
+        {activeTab === 'audit' && (
+          <AuditorTab audit={state.audit} postApi={postApi} onToast={showToast} />
+        )}
         {activeTab === 'flags' && (
           <FlagsTab
             state={state}
@@ -269,9 +301,7 @@ export default function App() {
             onToast={showToast}
           />
         )}
-        {activeTab === 'audit' && <AuditorTab audit={state.audit} postApi={postApi} />}
-        {activeTab === 'drift' && <DriftTab />}
-        {activeTab === 'split' && <SplitPreviewTab state={state} postApi={postApi} />}
+        {activeTab === 'drift' && <DriftTab onToast={showToast} />}
         {activeTab === 'personas' && (
           <PersonasChaosTab
             state={state}

@@ -1,0 +1,5 @@
+{
+  "upstreamUrl": "http://localhost:8000",
+  "port": 4100,
+  "masterApiKey": "REPLACE_WITH_YOUR_FLAGSMITH_MASTER_API_KEY"
+}

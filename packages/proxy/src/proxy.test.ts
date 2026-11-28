@@ -225,3 +225,29 @@ test('ExperimentAuditor reports healthy when exposures are balanced and matching
   assert.equal(report.srmChecks[0].isMismatch, false);
   assert.equal(report.bayesianSummaries.length, 1);
 });
+
+test('extractConversionEvents parses Flagsmith native batched events and ignores pure exposure events', async () => {
+  const { extractConversionEvents } = await import('./server.js');
+  const parsed = extractConversionEvents({
+    events: [
+      {
+        event_type: 'exposure',
+        event: 'flag_exposure',
+        identifier: 'user_1',
+        feature_name: 'pricing_cta_experiment',
+        variant_key: 'annual_first',
+        timestamp: Date.now(),
+      },
+      {
+        event_type: 'custom',
+        event: 'checkout_started',
+        identifier: 'user_1',
+        timestamp: Date.now(),
+      },
+    ],
+  });
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].eventName, 'checkout_started');
+  assert.equal(parsed[0].identifier, 'user_1');
+});
+
