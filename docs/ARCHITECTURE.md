@@ -137,9 +137,10 @@ flagsmith-hackathon/
 ├── package.json                          # npm workspaces monorepo root
 ├── README.md                             # Public quickstart, CLI reference, SDK snippets
 ├── docs/
-│   ├── COMPETITION_AND_RESEARCH.md       # Hackathon rules, scorecard, Flagsmith 101, research findings
 │   ├── ARCHITECTURE.md                   # This architecture & statistical design doc
-│   └── HANDOFF.md                        # Project handoff, status, credentials, demo script & Q&A
+│   ├── USER_GUIDE.md                     # Plain-English guide to every screen
+│   ├── DEVELOPER_GUIDE.md                # How the code and the maths work
+│   └── images/                           # README screenshots
 └── packages/
     ├── seeder/
     │   ├── Dockerfile

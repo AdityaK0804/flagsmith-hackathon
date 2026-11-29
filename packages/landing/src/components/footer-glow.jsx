@@ -21,7 +21,7 @@ const columns = [
     links: [
       { label: "Source code", href: REPO },
       { label: "README", href: REPO + "#readme" },
-      { label: "Demo script", href: REPO + "/blob/main/docs/DEMO_SCRIPT.md" },
+      { label: "User guide", href: REPO + "/blob/main/docs/USER_GUIDE.md" },
       { label: "Architecture", href: REPO + "/blob/main/docs/ARCHITECTURE.md" },
     ],
   },

@@ -14,7 +14,7 @@ Test feature flags per browser tab, catch broken A/B tests before they waste tra
 [![Docker Compose](https://img.shields.io/badge/Docker-one%20command-1d5fd1?logo=docker&logoColor=white)](./docker-compose.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6b6e76)](./LICENSE)
 
-**[🌐 Live site: devproxy-one.vercel.app](https://devproxy-one.vercel.app)** · [Quick start](#-quick-start) · [Try it in 2 minutes](#-try-it-in-2-minutes) · [How Flagsmith is used](#-how-flagsmith-is-used) · [Use with your own Flagsmith](#-use-it-with-your-own-flagsmith) · [Demo script](./docs/DEMO_SCRIPT.md)
+**[🌐 Live site: devproxy-one.vercel.app](https://devproxy-one.vercel.app)** · [Quick start](#-quick-start) · [Try it in 2 minutes](#-try-it-in-2-minutes) · [How Flagsmith is used](#-how-flagsmith-is-used) · [Use with your own Flagsmith](#-use-it-with-your-own-flagsmith)
 
 <br>
 
@@ -236,10 +236,8 @@ CI runs the build and tests on every push.
 ## 📚 More documentation
 
 - [User guide](./docs/USER_GUIDE.md): every screen explained without jargon
-- [Demo video script](./docs/DEMO_SCRIPT.md): timestamped walkthrough
 - [Developer guide](./docs/DEVELOPER_GUIDE.md): how the code and the maths work
 - [Architecture](./docs/ARCHITECTURE.md): request flows and statistical design
-- [Project handoff](./docs/HANDOFF.md): status, credentials and Q&A
 
 ---
 
