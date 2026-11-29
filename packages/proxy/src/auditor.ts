@@ -89,7 +89,14 @@ export class ExperimentAuditor {
     sessionId: string,
     identifier: string | undefined,
     flags: FlagsmithFlagState[],
-    isPersonaImpersonated: boolean
+    isPersonaImpersonated: boolean,
+    /**
+     * Flags whose value was force-pinned by a DevProxy QA override for this request.
+     * Forced assignments are not randomized traffic, so they are excluded from
+     * SRM / Bayesian experiment statistics (the same rule real experimentation
+     * platforms apply to QA allowlists and forced variants).
+     */
+    excludedFlags: ReadonlySet<string> = new Set()
   ): void {
     this.identityFetches += 1;
 
@@ -111,6 +118,8 @@ export class ExperimentAuditor {
       const fType = f.feature.type || 'STANDARD';
       this.flagTypes.set(name, fType);
 
+      if (excludedFlags.has(name)) continue;
+
       if (fType === 'MULTIVARIATE' || f.feature_state_value !== null) {
         this.totalExposures += 1;
         const valKey =
@@ -125,15 +134,27 @@ export class ExperimentAuditor {
           vMap = new Map();
           this.variationCounts.set(name, vMap);
         }
-        vMap.set(valKey, (vMap.get(valKey) ?? 0) + 1);
 
         if (identifier) {
+          // Count each identity once per flag (unique-user SRM), so SDK polling or
+          // repeated identify() calls cannot inflate the chi-squared sample size.
           let idFlags = this.exposureByIdentity.get(identifier);
           if (!idFlags) {
             idFlags = new Map();
             this.exposureByIdentity.set(identifier, idFlags);
           }
-          idFlags.set(name, valKey);
+          const prev = idFlags.get(name);
+          if (prev !== valKey) {
+            if (prev !== undefined) {
+              const prevCount = (vMap.get(prev) ?? 1) - 1;
+              if (prevCount > 0) vMap.set(prev, prevCount);
+              else vMap.delete(prev);
+            }
+            vMap.set(valKey, (vMap.get(valKey) ?? 0) + 1);
+            idFlags.set(name, valKey);
+          }
+        } else {
+          vMap.set(valKey, (vMap.get(valKey) ?? 0) + 1);
         }
       }
     }
@@ -275,7 +296,7 @@ export class ExperimentAuditor {
             code: 'SAMPLE_RATIO_MISMATCH',
             severity: 'critical',
             title: `Sample Ratio Mismatch (SRM) on "${flagName}"`,
-            description: `Chi-Squared test failed (χ² = ${srm.chiSquared}, p = ${srm.pValue} < 0.01) across ${srm.totalExposures} exposures. Observed traffic split diverges significantly from configured Flagsmith weights.`,
+            description: `Chi-Squared test failed (χ² = ${srm.chiSquared}, p = ${srm.pValue} < 0.01) across ${srm.totalExposures} unique exposed users. Observed traffic split diverges significantly from configured Flagsmith weights.`,
             recommendation:
               'Check for pinned local overrides, caching bugs, bot traffic, or client-side redirects skewing one variation.',
             evidence: srm as unknown as Record<string, unknown>,
@@ -327,14 +348,14 @@ export class ExperimentAuditor {
     }
 
     // 6. Exposures Rising With 0 Conversions
-    if (this.totalExposures >= 10 && this.totalConversions === 0) {
+    if (this.exposureByIdentity.size >= 10 && this.totalConversions === 0) {
       score -= 20;
       findings.push({
         id: 'no-conversion-events',
         code: 'NO_CONVERSION_EVENTS',
         severity: 'warning',
         title: 'Exposures Rising With 0 Conversion Events',
-        description: `Recorded ${this.totalExposures} flag exposures across ${this.uniqueIdentifiers.size} identities, but zero conversion events have arrived.`,
+        description: `Recorded ${this.totalExposures} flag exposures across ${this.exposureByIdentity.size} exposed identities, but zero conversion events have arrived.`,
         recommendation:
           'Verify your SDK eventsUrl points to DevProxy/self-hosted Flagsmith and that trackEvent() fires on the target user action.',
       });

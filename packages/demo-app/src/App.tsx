@@ -155,7 +155,7 @@ export default function App() {
           api: `${window.location.origin}/api/v1/`,
           identity: visitorId,
           traits: { plan: 'free' },
-          customHeaders: { 'X-DevProxy-Session': sessionId },
+          headers: { 'X-DevProxy-Session': sessionId },
           defaultFlags: DEFAULT_FLAGS,
           onChange: () => {
             syncFlagsFromSdk();
@@ -257,7 +257,7 @@ export default function App() {
       });
       const json = res.ok ? ((await res.json()) as { accepted?: number }) : null;
       showToast(
-        `Tracked "${eventName}" for ${plan} — Flagsmith Warehouse accepted ${json?.accepted ?? 0} event(s)!`
+        `Tracked "${eventName}" for ${plan} — Flagsmith Warehouse accepted ${json?.accepted ?? 0} event(s).`
       );
     } catch {
       showToast('Event tracking queued (upstream offline)');
@@ -276,7 +276,7 @@ export default function App() {
       });
       const json = (await res.json()) as { flagsmithAcceptedEvents?: number };
       showToast(
-        `Simulated 40 users! Flagsmith Warehouse accepted ${json.flagsmithAcceptedEvents ?? 0} events — inspect Bayesian 95% CI in Auditor.`
+        `Simulated 40 users. Flagsmith Warehouse accepted ${json.flagsmithAcceptedEvents ?? 0} events — inspect Bayesian 95% CI in Auditor.`
       );
     } finally {
       setBusyAction(null);
@@ -293,7 +293,7 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ scenario: 'unstable' }),
       });
-      showToast('Triggered Unstable Identifier bug! Check Experiment Auditor.');
+      showToast('Triggered Unstable Identifier bug. Check Experiment Auditor.');
     } finally {
       setBusyAction(null);
     }
@@ -309,7 +309,7 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ scenario: 'typo' }),
       });
-      showToast('Fired mismatched event "checkout_click_typo" — Auditor caught Event Mismatch + Orphan Conversion!');
+      showToast('Fired mismatched event "checkout_click_typo" — Auditor caught Event Mismatch + Orphan Conversion.');
     } finally {
       setBusyAction(null);
     }
@@ -325,7 +325,7 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ scenario: 'srm' }),
       });
-      showToast('Simulated skewed split — check Pearson χ² SRM Alert in Experiment Auditor!');
+      showToast('Simulated skewed split — check Pearson χ² SRM Alert in Experiment Auditor.');
     } finally {
       setBusyAction(null);
     }
@@ -344,7 +344,7 @@ export default function App() {
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
       {/* Real Flagsmith Enterprise Segment Banner */}
       {showEnterpriseBanner && (
-        <div className="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white px-4 py-2 text-center text-xs font-semibold flex items-center justify-center gap-2">
+        <div className="bg-slate-50 text-slate-950 px-4 py-2 text-center text-xs font-semibold flex items-center justify-center gap-2">
           <Sparkles className="w-4 h-4 shrink-0" />
           <span>
             Enterprise Segment Active:{' '}
@@ -368,7 +368,7 @@ export default function App() {
 
       {/* Top Nav */}
       {!isEmbed && (
-        <nav className="border-b border-slate-800/80 bg-slate-900/50 backdrop-blur">
+        <nav className="border-b border-slate-800 bg-slate-900">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-black text-white">
@@ -407,13 +407,13 @@ export default function App() {
       <main className={`max-w-5xl mx-auto px-4 sm:px-6 ${isEmbed ? 'py-6' : 'py-10'} flex-1 w-full`}>
         {/* Hero */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-[11px] font-mono">
+          <div className="inline-flex flex-wrap items-center justify-center gap-1.5 px-2.5 py-0.5 rounded border border-slate-800 bg-slate-900 text-slate-400 text-[11px] font-mono">
             <span>hero={heroVariant}</span>
             <span>·</span>
             <span>pricing={pricingVariant}</span>
           </div>
 
-          <h1 className={`${isEmbed ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-5xl'} font-extrabold tracking-tight text-white`}>
+          <h1 className={`${isEmbed ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-5xl'} font-extrabold tracking-tight text-slate-50`}>
             {heroVariant === 'zero_downtime'
               ? 'Zero-Downtime Releases Backed by Real Data.'
               : 'Ship Features 10x Faster Without Breaking Prod.'}
@@ -426,10 +426,10 @@ export default function App() {
           </p>
 
           {showDiscount && (
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md border border-dashed border-slate-700 text-slate-300 text-xs font-medium">
               <Tag className="w-3.5 h-3.5" />
               Promo Code:{' '}
-              <code className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-mono font-bold">
+              <code className="font-mono font-semibold text-slate-50">
                 {discountCode}
               </code>
             </div>
@@ -440,43 +440,43 @@ export default function App() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-8">
           {/* Annual Card */}
           <div
-            className={`rounded-2xl p-6 border flex flex-col justify-between transition ${
+            className={`rounded-lg p-6 border flex flex-col justify-between transition ${
               isAnnualFirst
-                ? 'bg-gradient-to-b from-indigo-950/70 to-slate-900 border-indigo-500 shadow-xl shadow-indigo-500/10 md:order-1'
-                : 'bg-slate-900/60 border-slate-800 md:order-2'
+                ? 'bg-slate-900 border-slate-50 border-[1.5px] order-1'
+                : 'bg-slate-900 border-slate-800 order-2'
             }`}
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-bold text-white">Pro Annual</h3>
+                <h3 className="text-base font-bold text-slate-50">Pro Annual</h3>
                 {isAnnualFirst && (
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-500 text-white">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#EDEDE8] text-slate-50">
                     Best Value · Save 30%
                   </span>
                 )}
               </div>
               <div className="mt-3 flex items-baseline gap-1">
-                <span className="text-3xl font-extrabold text-white">$29</span>
+                <span className="text-3xl font-extrabold text-slate-50">$29</span>
                 <span className="text-xs text-slate-400">/mo billed yearly</span>
               </div>
               <ul className="mt-5 space-y-2 text-xs text-slate-300">
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-emerald-400" /> Unlimited self-hosted feature flags
+                  <Check className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" /> Unlimited self-hosted feature flags
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-emerald-400" /> Multivariate Bayesian A/B testing
+                  <Check className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" /> Multivariate Bayesian A/B testing
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-emerald-400" /> Local Evaluation SDK support
+                  <Check className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" /> Local Evaluation SDK support
                 </li>
               </ul>
             </div>
 
             <button
               onClick={() => void trackConversion('checkout_started', 'pro_annual')}
-              className={`mt-6 w-full py-2.5 rounded-xl font-semibold text-xs transition cursor-pointer ${
+              className={`mt-6 w-full py-2.5 rounded-md font-semibold text-xs transition cursor-pointer ${
                 isAnnualFirst
-                  ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25'
+                  ? 'bg-indigo-600 hover:bg-indigo-800 text-white'
                   : 'bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700'
               }`}
             >
@@ -486,43 +486,43 @@ export default function App() {
 
           {/* Monthly Card */}
           <div
-            className={`rounded-2xl p-6 border flex flex-col justify-between transition ${
+            className={`rounded-lg p-6 border flex flex-col justify-between transition ${
               isMonthlyFirst
-                ? 'bg-gradient-to-b from-emerald-950/60 to-slate-900 border-emerald-500 shadow-xl shadow-emerald-500/10 md:order-1'
-                : 'bg-slate-900/60 border-slate-800 md:order-2'
+                ? 'bg-slate-900 border-slate-50 border-[1.5px] order-1'
+                : 'bg-slate-900 border-slate-800 order-2'
             }`}
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-bold text-white">Pro Monthly</h3>
+                <h3 className="text-base font-bold text-slate-50">Pro Monthly</h3>
                 {isMonthlyFirst && (
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#EDEDE8] text-slate-50">
                     Flexible · No Lock-In
                   </span>
                 )}
               </div>
               <div className="mt-3 flex items-baseline gap-1">
-                <span className="text-3xl font-extrabold text-white">$42</span>
+                <span className="text-3xl font-extrabold text-slate-50">$42</span>
                 <span className="text-xs text-slate-400">/mo billed monthly</span>
               </div>
               <ul className="mt-5 space-y-2 text-xs text-slate-300">
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-emerald-400" /> Cancel anytime, zero commitment
+                  <Check className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" /> Cancel anytime, zero commitment
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-emerald-400" /> Full Flagsmith SDK &amp; Segment rules
+                  <Check className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" /> Full Flagsmith SDK &amp; Segment rules
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-emerald-400" /> Live DevProxy Experiment Auditor
+                  <Check className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" /> Live DevProxy Experiment Auditor
                 </li>
               </ul>
             </div>
 
             <button
               onClick={() => void trackConversion('checkout_started', 'pro_monthly')}
-              className={`mt-6 w-full py-2.5 rounded-xl font-semibold text-xs transition cursor-pointer ${
+              className={`mt-6 w-full py-2.5 rounded-md font-semibold text-xs transition cursor-pointer ${
                 isMonthlyFirst
-                  ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20'
+                  ? 'bg-indigo-600 hover:bg-indigo-800 text-white'
                   : 'bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700'
               }`}
             >
@@ -533,7 +533,7 @@ export default function App() {
 
         {/* Live Backend Server-Side Local Evaluation Proof Card */}
         {backendQuote && (
-          <div className="mt-6 p-4 rounded-2xl bg-slate-900/70 border border-violet-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="mt-6 p-4 rounded-lg bg-slate-900/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-xs font-bold text-violet-300">
                 <Server className="w-4 h-4" />
@@ -542,7 +542,7 @@ export default function App() {
               <div className="text-xs text-slate-400">
                 Server evaluated <code className="text-slate-200">api_priority_queue</code> via{' '}
                 <code className="text-violet-300">/api/v1/environment-document/</code> →{' '}
-                <strong className="text-white">{backendQuote.quote?.slaTier}</strong>
+                <strong className="text-slate-50">{backendQuote.quote?.slaTier}</strong>
               </div>
               {backendQuote.pollWarning && (
                 <div className="text-[11px] text-amber-300 font-mono">
@@ -568,9 +568,9 @@ export default function App() {
 
         {/* Interactive Experimentation & QA Simulator Bar */}
         {!isEmbed && (
-          <section className="mt-8 p-5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-3">
+          <section className="mt-8 p-5 rounded-lg bg-slate-900/70 border border-slate-800 space-y-3">
             <div>
-              <h2 className="text-sm font-bold text-white flex items-center gap-2">
+              <h2 className="text-sm font-bold text-slate-50 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-indigo-400" />
                 Interactive Experiment &amp; Bug Simulator
               </h2>
@@ -583,16 +583,16 @@ export default function App() {
               <button
                 onClick={() => void simulateHealthyTraffic()}
                 disabled={Boolean(busyAction)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-semibold bg-indigo-600 hover:bg-indigo-800 text-white cursor-pointer disabled:opacity-50"
               >
                 <Play className="w-3.5 h-3.5" />
-                {busyAction === 'healthy' ? 'Simulating 60 users...' : 'Simulate 60 Healthy Users'}
+                {busyAction === 'healthy' ? 'Simulating 40 users...' : 'Simulate 40 Healthy Users'}
               </button>
 
               <button
                 onClick={() => void triggerUnstableIdBug()}
                 disabled={Boolean(busyAction)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50 bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
               >
                 <Bug className="w-3.5 h-3.5" />
                 Trigger Unstable ID Bug
@@ -601,7 +601,7 @@ export default function App() {
               <button
                 onClick={() => void triggerEventTypoBug()}
                 disabled={Boolean(busyAction)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40 cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50 bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
               >
                 <ZapOff className="w-3.5 h-3.5" />
                 Trigger Event Typo Bug
@@ -610,7 +610,7 @@ export default function App() {
               <button
                 onClick={() => void triggerSrmBug()}
                 disabled={Boolean(busyAction)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-fuchsia-600/20 hover:bg-fuchsia-600/30 text-fuchsia-300 border border-fuchsia-500/40 cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50 bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
               >
                 <Scale className="w-3.5 h-3.5" />
                 Trigger SRM Skew Bug
@@ -628,7 +628,7 @@ export default function App() {
         )}
 
         {toast && (
-          <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-indigo-500/50 text-indigo-200 text-xs font-medium shadow-2xl flex items-center gap-2">
+          <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-md bg-slate-900 border border-indigo-500/50 text-indigo-200 text-xs font-medium shadow-2xl flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-indigo-400 shrink-0" />
             {toast}
           </div>

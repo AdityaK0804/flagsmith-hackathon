@@ -334,6 +334,8 @@ export function buildWidgetScript(fallbackOrigin: string): string {
     container.appendChild(pill);
   }
 
+  var lastRelevantHash = null;
+
   function connect() {
     api('/_devproxy/api/state').then(function (data) {
       latestState = data;
@@ -349,7 +351,20 @@ export function buildWidgetScript(fallbackOrigin: string): string {
           if (msg.type === 'state') {
             latestState = msg.payload;
             render();
-            emitChange();
+            // Only notify the host app when something that changes flag evaluation
+            // for THIS tab changed. Re-emitting on every broadcast creates a feedback
+            // loop (refetch -> proxied request -> broadcast -> refetch).
+            var p = msg.payload || {};
+            var relevant = JSON.stringify({
+              ov: (p.overrides || {})[SESSION_ID] || {},
+              def: (p.overrides || {})['default'] || {},
+              persona: (p.activePersonas || {})[SESSION_ID] || null,
+              chaos: p.chaos || null
+            });
+            if (lastRelevantHash !== null && relevant !== lastRelevantHash) {
+              emitChange();
+            }
+            lastRelevantHash = relevant;
           }
         } catch (e) {}
       };

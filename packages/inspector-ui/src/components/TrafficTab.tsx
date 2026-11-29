@@ -15,10 +15,10 @@ export function TrafficTab({ traffic, postApi }: TrafficTabProps) {
     kindFilter === 'all' ? traffic : traffic.filter((t) => t.kind === kindFilter);
 
   return (
-    <section className="bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden">
+    <section className="bg-slate-900/60 border border-slate-800 rounded-lg overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-white">
+          <h2 className="text-sm font-semibold text-slate-50">
             Live Flagsmith API Traffic Stream ({filtered.length})
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
@@ -135,7 +135,7 @@ export function TrafficTab({ traffic, postApi }: TrafficTabProps) {
                                 : 'bg-slate-900 border-slate-800'
                             }`}
                           >
-                            <div className="font-bold text-white">{d.name}</div>
+                            <div className="font-bold text-slate-50">{d.name}</div>
                             <div className="text-[11px] text-slate-400 mt-1">
                               Upstream: {d.upstreamEnabled ? 'ON' : 'OFF'} ({String(d.upstreamValue)})
                             </div>

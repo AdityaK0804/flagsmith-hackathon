@@ -52,7 +52,7 @@ export function JudgeTourBanner({
   onDismiss,
 }: JudgeTourBannerProps) {
   return (
-    <div className="rounded-2xl bg-gradient-to-r from-indigo-950/70 via-slate-900 to-violet-950/60 border border-indigo-500/30 p-4 space-y-3">
+    <div className="rounded-lg bg-gradient-to-r from-indigo-950/70 via-slate-900 to-violet-950/60 border border-indigo-500/30 p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-bold text-indigo-200">
           <Sparkles className="w-4 h-4 text-indigo-400" />
@@ -61,7 +61,7 @@ export function JudgeTourBanner({
         <button
           onClick={onDismiss}
           title="Dismiss walkthrough"
-          className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 cursor-pointer"
+          className="p-1 rounded-lg text-slate-400 hover:text-slate-50 hover:bg-slate-800/80 cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
         </button>
@@ -75,9 +75,9 @@ export function JudgeTourBanner({
             <button
               key={step.num}
               onClick={() => onSelectTab(step.tab)}
-              className={`text-left p-3 rounded-xl border transition cursor-pointer ${
+              className={`text-left p-3 rounded-md border transition cursor-pointer ${
                 active
-                  ? 'bg-indigo-600/20 border-indigo-400 text-white'
+                  ? 'bg-indigo-600/20 border-indigo-400 text-slate-50'
                   : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-indigo-500/50 hover:bg-slate-900'
               }`}
             >

@@ -251,3 +251,40 @@ test('extractConversionEvents parses Flagsmith native batched events and ignores
   assert.equal(parsed[0].identifier, 'user_1');
 });
 
+
+const mvFlag = (value: string): FlagsmithFlagState[] => [
+  {
+    feature: { id: 1, name: 'pricing_cta_experiment', type: 'MULTIVARIATE' },
+    enabled: true,
+    feature_state_value: value,
+  },
+];
+
+test('ExperimentAuditor counts each identity once, so SDK polling cannot inflate SRM sample size', () => {
+  const auditor = new ExperimentAuditor();
+  // One user polling 500 times on a single variant must not look like a 500-user SRM
+  for (let i = 0; i < 500; i++) {
+    auditor.recordIdentityEvaluation('tab-poll', 'polling_user', mvFlag('annual_first'), false);
+  }
+  for (let i = 0; i < 20; i++) {
+    auditor.recordIdentityEvaluation(`tab-${i}`, `u_${i}`, mvFlag(i % 2 ? 'annual_first' : 'monthly_first'), false);
+  }
+  const report = auditor.getReport();
+  const srm = report.srmChecks.find((c) => c.flagName === 'pricing_cta_experiment');
+  assert.ok(srm);
+  assert.equal(srm.totalExposures, 21);
+  assert.equal(srm.isMismatch, false);
+});
+
+test('ExperimentAuditor excludes QA-pinned override traffic from experiment statistics', () => {
+  const auditor = new ExperimentAuditor();
+  const pinned = new Set(['pricing_cta_experiment']);
+  // A developer pins annual_first in a preview tab across many identities
+  for (let i = 0; i < 60; i++) {
+    auditor.recordIdentityEvaluation('preview-A', `qa_${i}`, mvFlag('annual_first'), false, pinned);
+  }
+  const report = auditor.getReport();
+  assert.equal(report.srmChecks.length, 0);
+  assert.ok(!report.findings.some((f) => f.code === 'SAMPLE_RATIO_MISMATCH'));
+  assert.ok(!report.findings.some((f) => f.code === 'ONE_SIDED_EXPOSURE'));
+});

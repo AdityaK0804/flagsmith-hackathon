@@ -90,7 +90,7 @@ flagsmith = Flagsmith(
     const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
     const shareUrl = `${window.location.origin}/_inspector/?import=${encodeURIComponent(encoded)}`;
     void navigator.clipboard.writeText(shareUrl);
-    onToast('Copied shareable override URL — teammates can open it to load these exact flags!');
+    onToast('Copied shareable override URL — teammates can open it to load these exact flags.');
   };
 
   const handlePushConfirm = async () => {
@@ -108,7 +108,7 @@ flagsmith = Flagsmith(
           sessionId: selectedSession,
           flagName: pushModal.flagName,
         });
-        onToast(`Committed "${pushModal.flagName}" to self-hosted Flagsmith (Development)!`);
+        onToast(`Committed "${pushModal.flagName}" to self-hosted Flagsmith (Development).`);
         setPushModal(null);
       } else {
         onToast(`Push failed: ${res.error || 'Unknown error'}`);
@@ -120,10 +120,10 @@ flagsmith = Flagsmith(
 
   return (
     <section className="space-y-4">
-      <div className="bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden">
+      <div className="bg-slate-900/60 border border-slate-800 rounded-lg overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-white">
+            <h2 className="text-sm font-semibold text-slate-50">
               Auto-Discovered Flagsmith Flags ({state.discoveredFlags.length})
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -140,7 +140,7 @@ flagsmith = Flagsmith(
             {totalOverridesCount > 0 && (
               <button
                 onClick={handleShareLink}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-600 hover:text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium hover:text-white cursor-pointer bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
               >
                 <Share2 className="w-3.5 h-3.5" /> Share Link
               </button>
@@ -154,7 +154,7 @@ flagsmith = Flagsmith(
             {Object.keys(sessionOverrides).length > 0 && (
               <button
                 onClick={() => postApi('/_devproxy/api/overrides/clear', { sessionId: selectedSession })}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Reset Session
               </button>
@@ -187,7 +187,7 @@ flagsmith = Flagsmith(
                     className={`px-2.5 py-1 rounded text-xs font-medium cursor-pointer ${
                       snippetLang === t.id
                         ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-800 text-slate-400 hover:text-white'
+                        : 'bg-slate-800 text-slate-400 hover:text-slate-50'
                     }`}
                   >
                     {t.label}
@@ -206,7 +206,7 @@ flagsmith = Flagsmith(
                 {copied ? 'Copied' : 'Copy'}
               </button>
             </div>
-            <pre className="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono text-indigo-200 overflow-x-auto">
+            <pre className="p-3 rounded-md bg-slate-900 border border-slate-800 text-xs font-mono text-indigo-200 overflow-x-auto">
               {snippets[snippetLang]}
             </pre>
           </div>
@@ -247,7 +247,7 @@ flagsmith = Flagsmith(
                 >
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-semibold text-white">
+                      <span className="font-mono text-sm font-semibold text-slate-50">
                         {flag.name}
                       </span>
                       <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
@@ -373,7 +373,7 @@ flagsmith = Flagsmith(
                           })
                         }
                         title="Commit verified override to self-hosted Flagsmith Development environment"
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-600 hover:text-white transition cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:text-white transition cursor-pointer bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
                       >
                         <Upload className="w-3.5 h-3.5" /> Push
                       </button>
@@ -393,7 +393,7 @@ flagsmith = Flagsmith(
                           });
                         }}
                         title="Reset override"
-                        className="p-1.5 rounded-lg text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 cursor-pointer"
+                        className="p-1.5 rounded-lg cursor-pointer bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                       </button>
@@ -409,8 +409,8 @@ flagsmith = Flagsmith(
       {/* Confirmation Diff Modal for Push to Flagsmith */}
       {pushModal && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-6 space-y-4 shadow-2xl">
-            <h3 className="text-base font-bold text-white">
+          <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-lg p-6 space-y-4 shadow-2xl">
+            <h3 className="text-base font-bold text-slate-50">
               Commit Override to Self-Hosted Flagsmith
             </h3>
             <p className="text-xs text-slate-400">
@@ -418,12 +418,12 @@ flagsmith = Flagsmith(
               Flagsmith&apos;s <strong>Development</strong> environment via the Management API.
             </p>
             <div className="grid grid-cols-2 gap-3 text-xs font-mono">
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+              <div className="p-3 rounded-md bg-slate-950 border border-slate-800">
                 <div className="text-[10px] uppercase text-slate-500 mb-1">Before (Upstream)</div>
                 <div>enabled: {String(pushModal.upstreamEnabled)}</div>
                 <div>value: {String(pushModal.upstreamValue)}</div>
               </div>
-              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200">
+              <div className="p-3 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-200">
                 <div className="text-[10px] uppercase text-emerald-400 mb-1">After (Commit)</div>
                 <div>enabled: {String(pushModal.enabled)}</div>
                 <div>value: {String(pushModal.value)}</div>

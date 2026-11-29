@@ -1,1 +1,152 @@
 @import "tailwindcss";
+
+/*
+ * Graphite Ledger theme.
+ * Components were authored against Tailwind's dark slate/indigo palette. Rather than
+ * rewrite every class, the palette itself is remapped: the neutral scale is inverted
+ * onto a warm light ground, the old indigo/violet/fuchsia accents collapse into ink
+ * (no purple anywhere), and status hues are pinned to accessible light-theme shades.
+ * Low-numbered steps (used as text on dark) map to dark ink; high-numbered steps
+ * (used as dark surfaces) map to light surfaces.
+ */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Neutral: inverted graphite */
+  --color-slate-50: #141518;
+  --color-slate-100: #17181c;
+  --color-slate-200: #24262b;
+  --color-slate-300: #3f4249;
+  --color-slate-400: #565961;
+  --color-slate-500: #6b6e76;
+  --color-slate-600: #8b8d88;
+  --color-slate-700: #d4d4cc;
+  --color-slate-800: #e4e4de;
+  --color-slate-900: #ffffff;
+  --color-slate-950: #f5f5f2;
+
+  /* Former brand accents -> ink */
+  --color-indigo-50: #141518;
+  --color-indigo-100: #141518;
+  --color-indigo-200: #17181c;
+  --color-indigo-300: #141518;
+  --color-indigo-400: #24262b;
+  --color-indigo-500: #24262b;
+  --color-indigo-600: #141518;
+  --color-indigo-700: #000000;
+  --color-indigo-800: #3f4249;
+  --color-indigo-900: #ededE8;
+  --color-indigo-950: #ededE8;
+  --color-violet-50: #141518;
+  --color-violet-100: #141518;
+  --color-violet-200: #17181c;
+  --color-violet-300: #24262b;
+  --color-violet-400: #24262b;
+  --color-violet-500: #24262b;
+  --color-violet-600: #141518;
+  --color-violet-700: #000000;
+  --color-violet-800: #3f4249;
+  --color-violet-900: #ededE8;
+  --color-violet-950: #ededE8;
+  --color-fuchsia-200: #17181c;
+  --color-fuchsia-300: #24262b;
+  --color-fuchsia-400: #24262b;
+  --color-fuchsia-500: #24262b;
+  --color-fuchsia-600: #141518;
+  --color-purple-300: #24262b;
+  --color-purple-500: #24262b;
+  --color-purple-600: #141518;
+
+  /* Variant A / info: blue */
+  --color-sky-200: #174ea8;
+  --color-sky-300: #1d5fd1;
+  --color-sky-400: #1d5fd1;
+  --color-sky-500: #1d5fd1;
+  --color-sky-600: #174ea8;
+  --color-blue-300: #1d5fd1;
+  --color-blue-400: #1d5fd1;
+  --color-blue-500: #1d5fd1;
+  --color-blue-600: #174ea8;
+  --color-cyan-300: #1d5fd1;
+  --color-cyan-400: #1d5fd1;
+  --color-cyan-500: #1d5fd1;
+
+  /* Healthy: green */
+  --color-emerald-100: #12632f;
+  --color-emerald-200: #12632f;
+  --color-emerald-300: #146c34;
+  --color-emerald-400: #17803d;
+  --color-emerald-500: #17803d;
+  --color-emerald-600: #146c34;
+  --color-emerald-700: #12632f;
+  --color-emerald-900: #eaf5ee;
+  --color-emerald-950: #eaf5ee;
+  --color-green-300: #146c34;
+  --color-green-400: #17803d;
+  --color-green-500: #17803d;
+
+  /* Warning: amber */
+  --color-amber-100: #6f4305;
+  --color-amber-200: #6f4305;
+  --color-amber-300: #7f4d06;
+  --color-amber-400: #92590a;
+  --color-amber-500: #b7791f;
+  --color-amber-600: #92590a;
+  --color-amber-900: #fbf3e4;
+  --color-amber-950: #fbf3e4;
+  --color-yellow-300: #7f4d06;
+  --color-yellow-400: #92590a;
+  --color-yellow-500: #b7791f;
+
+  /* Critical: red */
+  --color-rose-100: #8f1c12;
+  --color-rose-200: #8f1c12;
+  --color-rose-300: #a3200f;
+  --color-rose-400: #b42318;
+  --color-rose-500: #c0352b;
+  --color-rose-600: #b42318;
+  --color-rose-900: #fcedeb;
+  --color-rose-950: #fcedeb;
+  --color-red-300: #a3200f;
+  --color-red-400: #b42318;
+  --color-red-500: #c0352b;
+
+  /* Variant B: orange */
+  --color-orange-300: #a8490a;
+  --color-orange-400: #c2570c;
+  --color-orange-500: #c2570c;
+  --color-pink-300: #a8490a;
+  --color-pink-500: #c2570c;
+  --color-teal-300: #146c34;
+  --color-teal-500: #17803d;
+
+  /* Quieter elevation: hairlines carry structure, shadows only lift overlays */
+  --shadow-sm: 0 1px 2px rgb(20 21 24 / 0.05);
+  --shadow-lg: 0 2px 8px rgb(20 21 24 / 0.06);
+  --shadow-xl: 0 8px 24px rgb(20 21 24 / 0.08);
+  --shadow-2xl: 0 16px 40px rgb(20 21 24 / 0.12);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    background: #f5f5f2;
+    color: #141518;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: #d4d4cc;
+  }
+  :focus-visible {
+    outline: 2px solid #141518;
+    outline-offset: 2px;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}

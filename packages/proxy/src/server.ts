@@ -464,22 +464,29 @@ export function createDevProxyServer(options: DevProxyOptions) {
           acceptedEvents.count += evJson.accepted ?? 0;
         }
       } else if (scenario === 'srm') {
-        state.setOverride('srm-skew-sim', 'pricing_cta_experiment', {
-          enabled: true,
-          value: 'annual_first',
-        });
+        // Models a production bug (stale cache / hard-coded variant) that pins most
+        // users to one arm, so this session's forced traffic is counted in stats.
+        // Each simulated user gets its own browser session so only SRM fires.
+        const runId = Date.now().toString(36);
         for (let i = 1; i <= 34; i++) {
+          const simSession = `srm-skew-sim-${runId}-${i}`;
+          state.statsCountedSessions.add(simSession);
+          state.setOverride(simSession, 'pricing_cta_experiment', {
+            enabled: true,
+            value: 'annual_first',
+          });
           await fetch(`${localBase}/api/v1/identities/`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'X-Environment-Key': envKey,
-              'X-DevProxy-Session': 'srm-skew-sim',
+              'X-DevProxy-Session': simSession,
             },
-            body: JSON.stringify({ identifier: `srm_user_${Date.now().toString(36)}_${i}`, traits: [] }),
+            body: JSON.stringify({ identifier: `srm_user_${runId}_${i}`, traits: [] }),
           });
+          state.clearOverride(simSession);
+          state.statsCountedSessions.delete(simSession);
         }
-        state.clearOverride('srm-skew-sim');
       }
 
       res.json({
@@ -767,11 +774,15 @@ export function createDevProxyServer(options: DevProxyOptions) {
         const identityPayload = parsed as FlagsmithIdentityResponse;
         state.recordDiscoveredFlags(identityPayload.flags, 'remote');
         const transformed = applyOverridesToIdentityResponse(identityPayload, effectiveOverrides);
+        const qaPinnedFlags = state.statsCountedSessions.has(sessionId)
+          ? new Set<string>()
+          : new Set(Object.keys(effectiveOverrides));
         state.auditor.recordIdentityEvaluation(
           sessionId,
           observedIdentifier,
           transformed.body.flags,
-          Boolean(activePersona)
+          Boolean(activePersona),
+          qaPinnedFlags
         );
         responseBody = transformed.body;
         diffs = transformed.diffs;

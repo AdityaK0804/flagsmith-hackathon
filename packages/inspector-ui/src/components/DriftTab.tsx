@@ -76,10 +76,10 @@ export function DriftTab({ onToast }: DriftTabProps) {
 
   return (
     <section className="space-y-4">
-      <div className="bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden">
+      <div className="bg-slate-900/60 border border-slate-800 rounded-lg overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-slate-50 flex items-center gap-2">
               <GitCompare className="w-4 h-4 text-indigo-400" />
               Multi-Environment Drift Matrix
               {report?.projectName && (
@@ -145,7 +145,7 @@ export function DriftTab({ onToast }: DriftTabProps) {
                     className={row.hasDrift ? 'bg-amber-500/[0.04]' : 'hover:bg-slate-800/20'}
                   >
                     <td className="py-3.5 px-5 align-top">
-                      <div className="font-mono font-semibold text-white">{row.featureName}</div>
+                      <div className="font-mono font-semibold text-slate-50">{row.featureName}</div>
                       <div className="text-[10px] font-mono text-slate-500 mt-0.5">
                         {row.featureType}
                       </div>
@@ -217,7 +217,7 @@ export function DriftTab({ onToast }: DriftTabProps) {
                             setConfirmProd(false);
                             setSyncModal({ row, sourceEnv: defaultSrc, targetEnv: defaultDst });
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-600 hover:text-white cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold hover:text-white cursor-pointer bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
                         >
                           <ArrowRightLeft className="w-3 h-3" /> Sync
                         </button>
@@ -234,8 +234,8 @@ export function DriftTab({ onToast }: DriftTabProps) {
       {/* Actionable Drift Sync Confirmation Modal */}
       {syncModal && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-6 space-y-4 shadow-2xl">
-            <h3 className="text-base font-bold text-white">
+          <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-lg p-6 space-y-4 shadow-2xl">
+            <h3 className="text-base font-bold text-slate-50">
               Sync Flag Across Self-Hosted Environments
             </h3>
             <p className="text-xs text-slate-400">
@@ -282,14 +282,14 @@ export function DriftTab({ onToast }: DriftTabProps) {
               const dstSnap = syncModal.row.environments[syncModal.targetEnv];
               return (
                 <div className="grid grid-cols-2 gap-3 text-xs font-mono">
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                  <div className="p-3 rounded-md bg-slate-950 border border-slate-800">
                     <div className="text-[10px] uppercase text-slate-500 mb-1">
                       Target Before ({syncModal.targetEnv})
                     </div>
                     <div>enabled: {String(dstSnap?.enabled)}</div>
                     <div>value: {String(dstSnap?.value)}</div>
                   </div>
-                  <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200">
+                  <div className="p-3 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-200">
                     <div className="text-[10px] uppercase text-emerald-400 mb-1">
                       Target After (from {syncModal.sourceEnv})
                     </div>
@@ -301,7 +301,7 @@ export function DriftTab({ onToast }: DriftTabProps) {
             })()}
 
             {syncModal.targetEnv.toLowerCase().includes('prod') && (
-              <label className="flex items-start gap-2 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 cursor-pointer">
+              <label className="flex items-start gap-2 p-3 rounded-md text-xs cursor-pointer bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700">
                 <input
                   type="checkbox"
                   checked={confirmProd}

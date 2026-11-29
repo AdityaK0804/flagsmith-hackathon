@@ -30,8 +30,8 @@ export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
       };
       onToast?.(
         res.flagsmithAcceptedEvents
-          ? `${label} — Flagsmith Warehouse accepted ${res.flagsmithAcceptedEvents} native event(s)!`
-          : `${label} completed!`
+          ? `${label} — Flagsmith Warehouse accepted ${res.flagsmithAcceptedEvents} native event(s).`
+          : `${label} completed`
       );
     } finally {
       setBusy(null);
@@ -48,49 +48,49 @@ export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
   return (
     <section className="space-y-5">
       {/* 1-Click Live Simulator Bar (so users never have to leave the Workbench!) */}
-      <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 rounded-lg bg-slate-900/70 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-xs font-bold text-white">1-Click Live Experiment &amp; Wiring Bug Simulator</div>
+          <div className="text-xs font-bold text-slate-50">Simulate traffic</div>
           <div className="text-[11px] text-slate-400">
-            Sends real Flagsmith SDK traffic &amp; native Warehouse events through DevProxy — watch the diagnostics and Bayesian 95% CI update live.
+            Sends real SDK requests and warehouse events through the proxy into Flagsmith.
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => void runSim('healthy', 'Simulated 40 healthy users')}
             disabled={Boolean(busy)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-800 text-white cursor-pointer disabled:opacity-50"
           >
             <Play className="w-3.5 h-3.5" />
-            {busy === 'healthy' ? 'Simulating...' : 'Simulate 40 Healthy Users'}
+            {busy === 'healthy' ? 'Simulating...' : '40 healthy users'}
           </button>
           <button
             onClick={() => void runSim('unstable', 'Triggered Unstable ID bug')}
             disabled={Boolean(busy)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50 bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
           >
-            <Bug className="w-3.5 h-3.5" /> Unstable ID
+            <Bug className="w-3.5 h-3.5" /> Unstable ID bug
           </button>
           <button
             onClick={() => void runSim('typo', 'Triggered Event Name Typo + Orphan ID')}
             disabled={Boolean(busy)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40 cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50 bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
           >
-            <ZapOff className="w-3.5 h-3.5" /> Event Typo
+            <ZapOff className="w-3.5 h-3.5" /> Event typo bug
           </button>
           <button
             onClick={() => void runSim('srm', 'Triggered Sample Ratio Mismatch (SRM)')}
             disabled={Boolean(busy)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-fuchsia-600/20 hover:bg-fuchsia-600/30 text-fuchsia-300 border border-fuchsia-500/40 cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50 bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
           >
-            <Scale className="w-3.5 h-3.5" /> SRM Skew
+            <Scale className="w-3.5 h-3.5" /> SRM skew bug
           </button>
         </div>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className={`p-5 rounded-2xl border ${scoreColor}`}>
+        <div className={`p-5 rounded-lg border ${scoreColor}`}>
           <div className="text-xs font-semibold uppercase tracking-wider opacity-80">
             Experiment Health Score
           </div>
@@ -101,11 +101,11 @@ export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
           <div className="text-xs mt-1 capitalize opacity-80">Status: {audit.status}</div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">
+        <div className="p-5 rounded-lg bg-slate-900/60 border border-slate-800">
           <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             Flag Exposures
           </div>
-          <div className="text-3xl font-bold text-white mt-2 tabular-nums">
+          <div className="text-3xl font-bold text-slate-50 mt-2 tabular-nums">
             {audit.totalExposures}
           </div>
           <div className="text-xs text-slate-500 mt-1">
@@ -113,7 +113,7 @@ export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">
+        <div className="p-5 rounded-lg bg-slate-900/60 border border-slate-800">
           <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             Conversion Events
           </div>
@@ -128,7 +128,7 @@ export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col justify-between">
+        <div className="p-5 rounded-lg bg-slate-900/60 border border-slate-800 flex flex-col justify-between">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               Synced Flagsmith Rules
@@ -149,12 +149,12 @@ export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
       </div>
 
       {/* Live Wiring Diagnostics */}
-      <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <h2 className="text-sm font-semibold text-white">Live Wiring &amp; Statistical Diagnostics</h2>
+      <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-5 space-y-3">
+        <h2 className="text-sm font-semibold text-slate-50">Live Wiring &amp; Statistical Diagnostics</h2>
         {audit.findings.length === 0 ? (
           <p className="text-xs text-slate-400 py-4">
             Waiting for experiment traffic... Open <strong>Demo App</strong> or{' '}
-            <strong>Split-Screen Preview</strong> and run any of the QA Lab simulators!
+            <strong>Split-Screen Preview</strong> and run any of the QA Lab simulators.
           </p>
         ) : (
           <div className="space-y-3">
@@ -176,7 +176,7 @@ export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
                       ? CheckCircle2
                       : Info;
               return (
-                <div key={f.id} className={`p-4 rounded-xl border ${styles} flex gap-3`}>
+                <div key={f.id} className={`p-4 rounded-md border ${styles} flex gap-3`}>
                   <Icon className="w-5 h-5 shrink-0 mt-0.5" />
                   <div className="space-y-1 text-xs">
                     <div className="flex flex-wrap items-center gap-2">
@@ -199,10 +199,10 @@ export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
 
       {/* Bayesian Credible Interval Visualizer */}
       {audit.bayesianSummaries.length > 0 && (
-        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-slate-50 flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-indigo-400" />
                 Bayesian Beta-Binomial Analysis &amp; 95% Credible Intervals
               </h2>
@@ -215,11 +215,11 @@ export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
           {audit.bayesianSummaries.map((exp) => (
             <div
               key={exp.flagName}
-              className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-4"
+              className="p-4 rounded-md bg-slate-950/70 border border-slate-800 space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-sm font-bold text-white">{exp.flagName}</span>
+                  <span className="font-mono text-sm font-bold text-slate-50">{exp.flagName}</span>
                   <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
                     metric: {exp.metricEvent}
                   </span>
@@ -248,11 +248,11 @@ export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
                   return (
                     <div
                       key={v.key}
-                      className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5"
+                      className="p-3.5 rounded-md bg-slate-900 border border-slate-800 space-y-2.5"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-white">{v.key}</span>
+                          <span className="font-mono text-xs font-bold text-slate-50">{v.key}</span>
                           {v.isControl && (
                             <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
                               Control
@@ -330,8 +330,8 @@ export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
 
       {/* SRM Pearson Chi-Squared Split Checks */}
       {audit.srmChecks.length > 0 && (
-        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-5 space-y-4">
+          <h2 className="text-sm font-semibold text-slate-50 flex items-center gap-2">
             <Scale className="w-4 h-4 text-indigo-400" />
             Sample Ratio Mismatch (SRM) — Pearson χ² Goodness-of-Fit
           </h2>
@@ -339,14 +339,14 @@ export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
             {audit.srmChecks.map((srm) => (
               <div
                 key={srm.flagName}
-                className={`p-4 rounded-xl border space-y-3 ${
+                className={`p-4 rounded-md border space-y-3 ${
                   srm.isMismatch
                     ? 'bg-rose-500/10 border-rose-500/40'
                     : 'bg-slate-950/70 border-slate-800'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-white">{srm.flagName}</span>
+                  <span className="font-mono text-xs font-bold text-slate-50">{srm.flagName}</span>
                   <span
                     className={`text-[11px] font-mono px-2 py-0.5 rounded font-semibold ${
                       srm.isMismatch
@@ -358,10 +358,10 @@ export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-400 font-mono">
-                  χ² = {srm.chiSquared} · n = {srm.totalExposures} exposures
+                  χ² = {srm.chiSquared} · n = {srm.totalExposures} unique users
                 </div>
                 <div className="space-y-2">
-                  {Object.entries(srm.expectedWeights).map(([k, expectedPct]) => {
+                  {Object.entries(srm.expectedWeights).map(([k, expectedPct], idx) => {
                     const obsCount = srm.observedCounts[k] ?? 0;
                     const obsPct = srm.observedShares[k] ?? 0;
                     return (
@@ -375,9 +375,9 @@ export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
                         <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
-                              srm.isMismatch
-                                ? 'bg-rose-500'
-                                : 'bg-gradient-to-r from-indigo-500 to-violet-500'
+                              idx === 0
+                                ? 'bg-blue-500'
+                                : 'bg-orange-500'
                             }`}
                             style={{ width: `${obsPct}%` }}
                           />

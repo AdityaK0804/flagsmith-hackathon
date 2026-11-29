@@ -66,6 +66,12 @@ export class ProxyState {
   public seedEnvKey: string | null = null;
   public hasLocalEvalBackend = false;
   public readonly auditor = new ExperimentAuditor();
+  /**
+   * Sessions whose pinned overrides deliberately model a production bug (e.g. the
+   * built-in SRM skew simulator). Their forced traffic is counted in experiment
+   * statistics; every other override is treated as developer QA and excluded.
+   */
+  public readonly statsCountedSessions = new Set<string>();
 
   private discoveredFlags = new Map<string, DiscoveredFlag>();
   private overrides = new Map<string, Map<string, FlagOverride>>();
@@ -98,7 +104,21 @@ export class ProxyState {
     return () => this.listeners.delete(listener);
   }
 
+  private notifyTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /**
+   * Coalesces bursts of state changes (every proxied request records traffic)
+   * into at most one WebSocket broadcast per 250ms.
+   */
   public notify(): void {
+    if (this.notifyTimer) return;
+    this.notifyTimer = setTimeout(() => {
+      this.notifyTimer = null;
+      this.broadcastNow();
+    }, 250);
+  }
+
+  private broadcastNow(): void {
     const snap = this.getSnapshot();
     for (const listener of this.listeners) {
       try {

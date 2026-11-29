@@ -36,15 +36,15 @@ export function SplitPreviewTab({ state, postApi }: SplitPreviewTabProps) {
 
   return (
     <section className="space-y-4">
-      <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-slate-50 flex items-center gap-2">
             <Columns2 className="w-4 h-4 text-indigo-400" />
             Live Split-Screen A/B &amp; Segment Comparison
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
             Both panes load the exact same app from self-hosted Flagsmith, isolated via{' '}
-            <code className="text-indigo-300">X-DevProxy-Session</code> — flip variants or Enterprise personas independently!
+            <code className="text-indigo-300">X-DevProxy-Session</code> — flip variants or Enterprise personas independently.
           </p>
         </div>
 
@@ -71,12 +71,12 @@ export function SplitPreviewTab({ state, postApi }: SplitPreviewTabProps) {
           return (
             <div
               key={pane.sessionId}
-              className={`rounded-2xl border ${pane.accent} bg-slate-900/70 overflow-hidden flex flex-col`}
+              className={`rounded-lg border ${pane.accent} bg-slate-900/70 overflow-hidden flex flex-col`}
             >
               {/* Per-pane live override toolbar */}
               <div className="p-3 bg-slate-900 border-b border-slate-800 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-white">{pane.label}</span>
+                  <span className="text-xs font-bold text-slate-50">{pane.label}</span>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
                     {Object.keys(ov).length} overrides
                   </span>

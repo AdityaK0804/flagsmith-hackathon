@@ -51,10 +51,10 @@ export function PersonasChaosTab({
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Persona Impersonator */}
-      <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-5 space-y-4">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-slate-50 flex items-center gap-2">
               <Users className="w-4 h-4 text-indigo-400" />
               Identity &amp; Segment Persona Impersonation
             </h2>
@@ -74,7 +74,7 @@ export function PersonasChaosTab({
         {showAdd && (
           <form
             onSubmit={(e) => void handleCreatePersona(e)}
-            className="p-3.5 rounded-xl bg-slate-950 border border-indigo-500/40 space-y-2.5 text-xs"
+            className="p-3.5 rounded-md bg-slate-950 border border-indigo-500/40 space-y-2.5 text-xs"
           >
             <div className="font-semibold text-indigo-300">Create Custom Persona</div>
             <input
@@ -126,9 +126,9 @@ export function PersonasChaosTab({
                 personaId: null,
               })
             }
-            className={`w-full text-left p-3.5 rounded-xl border transition cursor-pointer ${
+            className={`w-full text-left p-3.5 rounded-md border transition cursor-pointer ${
               activePersonaId === null
-                ? 'bg-indigo-600/20 border-indigo-500 text-white'
+                ? 'bg-indigo-600/20 border-indigo-500 text-slate-50'
                 : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
             }`}
           >
@@ -149,9 +149,9 @@ export function PersonasChaosTab({
                     personaId: p.id,
                   })
                 }
-                className={`w-full text-left p-3.5 rounded-xl border transition cursor-pointer ${
+                className={`w-full text-left p-3.5 rounded-md border transition cursor-pointer ${
                   selected
-                    ? 'bg-indigo-600/20 border-indigo-500 text-white'
+                    ? 'bg-indigo-600/20 border-indigo-500 text-slate-50'
                     : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
                 }`}
               >
@@ -179,10 +179,10 @@ export function PersonasChaosTab({
       </div>
 
       {/* Chaos / Resilience Lab */}
-      <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-5">
+      <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-5 space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-slate-50 flex items-center gap-2">
               <WifiOff className="w-4 h-4 text-rose-400" />
               Chaos &amp; Outage Resilience Lab
             </h2>
@@ -220,7 +220,7 @@ export function PersonasChaosTab({
                 onClick={() => postApi('/_devproxy/api/chaos', { target: t.id })}
                 className={`py-2 px-2.5 rounded-lg text-xs font-semibold border cursor-pointer ${
                   state.chaos.target === t.id
-                    ? 'bg-indigo-600/20 border-indigo-500 text-white'
+                    ? 'bg-indigo-600/20 border-indigo-500 text-slate-50'
                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -241,9 +241,9 @@ export function PersonasChaosTab({
             <button
               key={m.id}
               onClick={() => postApi('/_devproxy/api/chaos', { enabled: true, mode: m.id })}
-              className={`p-3 rounded-xl border text-left transition cursor-pointer ${
+              className={`p-3 rounded-md border text-left transition cursor-pointer ${
                 state.chaos.mode === m.id && state.chaos.enabled
-                  ? 'bg-rose-500/15 border-rose-500 text-white'
+                  ? 'bg-rose-500/15 border-rose-500 text-slate-50'
                   : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
               }`}
             >
