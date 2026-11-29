@@ -13,7 +13,7 @@ Say the lines in your own words. They are written to sound like a person talking
    docker compose up --build
    ```
 2. Open these in **separate browser tabs**, in this order:
-   - **Tab 1:** http://localhost:4100 (Workbench)
+   - **Tab 1:** http://localhost:4100/_inspector/ (Workbench)
    - **Tab 2:** http://localhost:4100/demo/ (CloudScale demo app)
    - **Tab 3:** http://localhost:8000 (Flagsmith, log in with `admin@devproxy.local` / `FlagsmithDevProxy123!`, open the *CloudScale SaaS* project)
 3. In the Workbench, go to **Experiment auditor** and click **Reset Telemetry**. Then go to **Split preview** and click **Reset Both Panes**.
@@ -32,7 +32,7 @@ Say the lines in your own words. They are written to sound like a person talking
 ## The script
 
 ### 0:00 – 0:15 · The problem
-**Show:** the Workbench on **Split preview** (Tab 1).
+**Show:** the landing page at http://localhost:4100 for a few seconds, then click **Open the Workbench** (it opens on **Split preview**).
 
 > "Teams that self-host Flagsmith hit the same problems every day. You flip a flag in the shared dev environment and it changes for everyone. A/B tests break silently because of a typo in an event name. And Staging and Production drift apart until something breaks at 2 AM. I built DevProxy to fix that."
 

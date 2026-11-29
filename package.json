@@ -6,15 +6,17 @@
   "workspaces": [
     "packages/proxy",
     "packages/inspector-ui",
-    "packages/demo-app"
+    "packages/demo-app",
+    "packages/landing"
   ],
   "scripts": {
     "build:ui": "npm --workspace=packages/inspector-ui run build",
     "build:proxy": "npm --workspace=packages/proxy run build",
     "build:demo": "npm --workspace=packages/demo-app run build",
-    "build": "npm run build:ui && npm run build:proxy && npm run build:demo",
+    "build": "npm run build:ui && npm run build:proxy && npm run build:demo && npm run build:landing",
     "dev:proxy": "npm --workspace=packages/proxy run dev",
     "dev:demo": "npm --workspace=packages/demo-app run dev",
-    "test": "npm --workspace=packages/proxy run test"
+    "test": "npm --workspace=packages/proxy run test",
+    "build:landing": "npm --workspace=packages/landing run build"
   }
 }

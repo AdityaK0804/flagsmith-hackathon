@@ -873,9 +873,15 @@ export function createDevProxyServer(options: DevProxyOptions) {
     });
   }
 
-  app.get('/', (_req, res) => {
-    res.redirect('/_inspector/');
-  });
+  // Product landing page at the root; falls back to the Workbench when not built.
+  const landingDir = path.resolve(__dirname, '../../landing/dist');
+  if (fs.existsSync(path.join(landingDir, 'index.html'))) {
+    app.use(express.static(landingDir, { index: 'index.html' }));
+  } else {
+    app.get('/', (_req, res) => {
+      res.redirect('/_inspector/');
+    });
+  }
 
   const server = http.createServer(app);
   const wss = new WebSocketServer({ server, path: '/_devproxy/ws' });

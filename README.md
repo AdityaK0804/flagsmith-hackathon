@@ -63,13 +63,14 @@ docker compose up --build
 
 The first start takes 1–3 minutes. It is ready when the logs show `seeder exited with code 0`.
 
-Then open **http://localhost:4100** in your browser. That's it.
+Then open **http://localhost:4100** in your browser for the product page, and click **Open the Workbench**. That's it.
 
 > **What just started?** A real self-hosted Flagsmith (with Postgres and its task processor), a seeder that creates a demo project with three environments, five flags, a segment and a running experiment, and DevProxy with the Workbench and a small demo app called *CloudScale*.
 
 | Open this | To see |
 | :--- | :--- |
-| http://localhost:4100 | The Workbench (start here) |
+| http://localhost:4100 | The DevProxy landing page |
+| http://localhost:4100/_inspector/ | The Workbench dashboard (start here) |
 | http://localhost:4100/demo/ | The CloudScale demo app on its own |
 | http://localhost:8000 | The real Flagsmith dashboard (login `admin@devproxy.local` / `FlagsmithDevProxy123!`, local demo only) |
 
@@ -198,6 +199,7 @@ Each browser tab sends an `X-DevProxy-Session` header. DevProxy forwards the req
 packages/
   proxy/         DevProxy server, auditor, statistics, CLI, widget (Node + TypeScript)
   inspector-ui/  The Workbench dashboard (React + Tailwind)
+  landing/       Product landing page served at / (React, WebGL horizon grid)
   demo-app/      CloudScale demo SaaS used in the preview panes (React)
   seeder/        Creates the demo project inside self-hosted Flagsmith
 docs/            User guide, developer guide, architecture, demo script
