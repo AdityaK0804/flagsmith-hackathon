@@ -15,6 +15,7 @@ import { AuditorTab } from './components/AuditorTab';
 import { DriftTab } from './components/DriftTab';
 import { FlagsTab } from './components/FlagsTab';
 import type { WorkbenchTab } from './components/JudgeTourBanner';
+import { SideNav } from './components/side-nav';
 import { PersonasChaosTab } from './components/PersonasChaosTab';
 import { SplitPreviewTab } from './components/SplitPreviewTab';
 import { TrafficTab } from './components/TrafficTab';
@@ -29,12 +30,29 @@ async function postApi(path: string, body: Record<string, unknown> = {}) {
   return res.json();
 }
 
+function NavLabel({ icon: Icon, text }: { icon: React.ComponentType<{ className?: string }>; text: string }) {
+  return (
+    <span className="wb-navlabel">
+      <Icon className="wb-navicon" aria-hidden="true" />
+      {text}
+    </span>
+  );
+}
+
 export default function App() {
   const [state, setState] = useState<ProxyStateSnapshot | null>(null);
   const [wsConnected, setWsConnected] = useState(false);
   const [activeTab, setActiveTab] = useState<WorkbenchTab>('split');
   const [selectedSession, setSelectedSession] = useState<string>('default');
   const [toast, setToast] = useState<string | null>(null);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
+    localStorage.getItem('devproxy-theme') === 'dark' ? 'dark' : 'light'
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('devproxy-theme', theme);
+  }, [theme]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -157,75 +175,92 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col md:flex-row">
       {/* Sidebar */}
-      <nav
-        aria-label="Workbench"
-        className="md:w-60 md:shrink-0 md:sticky md:top-0 md:h-screen bg-[#FBFBF9] border-b md:border-b-0 md:border-r border-slate-800 px-3.5 py-5 flex flex-col gap-6"
-      >
-        <div className="flex items-center gap-2.5 px-2">
-          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-            <rect x="0.5" y="0.5" width="27" height="27" rx="6" fill="#141518" />
-            <path d="M9 7v14M9 8h9l-2.5 3.5L18 15H9" fill="none" stroke="#F5F5F2" strokeWidth="1.8" strokeLinejoin="round" />
+      <aside className="wb-side md:w-60 md:shrink-0 md:sticky md:top-0 md:h-screen border-b md:border-b-0 md:border-r border-slate-800 px-3.5 py-5 flex flex-col gap-6">
+        <a href="/" className="flex items-center gap-2.5 px-2 rounded-md no-underline" aria-label="DevProxy home">
+          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="1" y="1" width="30" height="30" rx="8" className="wb-logo-bg" />
+            <rect x="6.5" y="11" width="19" height="10" rx="5" fill="none" className="wb-logo-fg" strokeWidth="1.8" />
+            <circle cx="20.5" cy="16" r="3" className="wb-logo-dot" />
+            <path d="M13 5.5v5M13 21.5v5" className="wb-logo-fg" strokeWidth="1.8" strokeLinecap="round" opacity="0.55" />
+            <circle cx="13" cy="16" r="1.4" className="wb-logo-dot" opacity="0.55" />
           </svg>
           <div className="flex flex-col leading-tight">
-            <span className="font-semibold text-[15px] tracking-tight">DevProxy</span>
+            <span className="font-semibold text-[15px] tracking-tight text-slate-50">DevProxy</span>
             <span className="text-xs text-slate-500">for self-hosted Flagsmith</span>
           </div>
-        </div>
+        </a>
 
-        <div className="flex flex-row md:flex-col flex-wrap gap-0.5">
-          <span className="hidden md:block text-[11px] font-semibold tracking-wider uppercase text-slate-500 px-2.5 pb-1.5">
-            Workbench
-          </span>
-          {navItems.map((t) => {
-            const Icon = t.icon;
-            const active = activeTab === t.key;
-            return (
-              <button
-                key={t.key}
-                onClick={() => setActiveTab(t.key)}
-                aria-current={active ? 'page' : undefined}
-                className={`flex items-center justify-between gap-2 min-h-9 px-2.5 rounded-md text-sm transition cursor-pointer text-left ${
-                  active
-                    ? 'bg-[#EDEDE8] text-slate-50 font-semibold'
-                    : 'text-slate-300 font-medium hover:bg-[#F0F0EB] hover:text-slate-50'
+        <SideNav
+          label="Workbench"
+          current={`#${activeTab}`}
+          onNavigate={(href, event) => {
+            event.preventDefault();
+            setActiveTab(href.slice(1) as WorkbenchTab);
+          }}
+          groups={[
+            {
+              title: 'Preview',
+              items: [
+                { href: '#split', label: <NavLabel icon={Columns2} text="Split preview" /> },
+                { href: '#flags', label: <NavLabel icon={Sliders} text="Flags & overrides" />, tag: totalOverridesCount || undefined },
+                { href: '#personas', label: <NavLabel icon={Users} text="Personas & chaos" />, tag: state.chaos.enabled ? 'on' : undefined },
+              ],
+            },
+            {
+              title: 'Analyse',
+              items: [
+                { href: '#audit', label: <NavLabel icon={ShieldCheck} text="Experiment auditor" />, tag: issueCount || undefined },
+                { href: '#drift', label: <NavLabel icon={GitCompare} text="Environment drift" /> },
+                { href: '#traffic', label: <NavLabel icon={Activity} text="Live traffic" /> },
+              ],
+            },
+          ]}
+        />
+
+        <div className="hidden md:flex mt-auto border-t border-slate-800 pt-4 px-2.5 flex-col gap-3">
+          <div className="flex items-center justify-between gap-2 text-[13px]">
+            <span className="font-medium text-slate-300">Dark mode</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={theme === 'dark'}
+              aria-label="Dark mode"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              className={`relative inline-flex items-center w-10 h-[23px] p-[3px] rounded-full transition-colors cursor-pointer ${
+                theme === 'dark' ? 'bg-slate-50' : 'bg-slate-700'
+              }`}
+            >
+              <span
+                className={`w-[17px] h-[17px] rounded-full bg-slate-950 shadow transition-transform ${
+                  theme === 'dark' ? 'translate-x-[17px]' : ''
                 }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4 text-slate-500" aria-hidden="true" />
-                  {t.label}
-                </span>
-                {t.badge > 0 && (
-                  <span className="font-mono text-xs text-slate-300 bg-[#EDEDE8] rounded px-1.5">{t.badge}</span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="hidden md:flex mt-auto border-t border-slate-800 pt-4 px-2.5 flex-col gap-2">
+              />
+            </button>
+          </div>
           <div className="flex items-center gap-2 text-[13px]">
             <span
               aria-hidden="true"
               className={`w-2 h-2 rounded-full ${state.upstreamReachable ? 'bg-emerald-500' : 'bg-rose-500'}`}
             />
-            <span className="font-medium">
+            <span className="font-medium text-slate-200">
               {state.upstreamReachable ? 'Upstream connected' : 'Upstream unreachable'}
             </span>
           </div>
           <span className="font-mono text-xs text-slate-500 break-all">
             {state.upstreamUrl.replace(/^https?:\/\//, '')}
-          </span>
-          <span className="font-mono text-xs text-slate-500">
-            {wsConnected ? 'Live updates on' : 'Reconnecting…'}
-            {state.hasLocalEvalBackend ? ' · local eval on' : ''}
+            {wsConnected ? ' · live' : ' · reconnecting'}
           </span>
         </div>
-      </nav>
+      </aside>
 
       {/* Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8 py-3.5 border-b border-slate-800 bg-slate-900">
           <div className="flex flex-wrap items-center gap-2 text-[13px] text-slate-400">
+            <a href="/" className="inline-flex items-center h-8 px-2.5 -ml-2.5 rounded-md text-slate-300 hover:text-slate-50 hover:bg-[var(--wb-hover)] no-underline">
+              ← Site
+            </a>
+            <span aria-hidden="true" className="text-slate-700">|</span>
             <span>CloudScale SaaS</span>
             <span aria-hidden="true" className="text-slate-700">/</span>
             <span className="text-slate-50 font-medium">Development</span>
@@ -273,7 +308,7 @@ export default function App() {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md text-[13px] font-medium bg-slate-50 hover:bg-slate-300 text-slate-950 transition"
             >
-              Open demo app <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              Demo app <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           </div>
         </header>

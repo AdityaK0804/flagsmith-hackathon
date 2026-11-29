@@ -14,7 +14,7 @@ Test feature flags per browser tab, catch broken A/B tests before they waste tra
 [![Docker Compose](https://img.shields.io/badge/Docker-one%20command-1d5fd1?logo=docker&logoColor=white)](./docker-compose.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6b6e76)](./LICENSE)
 
-[Quick start](#-quick-start) · [Try it in 2 minutes](#-try-it-in-2-minutes) · [How Flagsmith is used](#-how-flagsmith-is-used) · [Use with your own Flagsmith](#-use-it-with-your-own-flagsmith) · [Demo script](./docs/DEMO_SCRIPT.md)
+**[🌐 Live site: devproxy-one.vercel.app](https://devproxy-one.vercel.app)** · [Quick start](#-quick-start) · [Try it in 2 minutes](#-try-it-in-2-minutes) · [How Flagsmith is used](#-how-flagsmith-is-used) · [Use with your own Flagsmith](#-use-it-with-your-own-flagsmith) · [Demo script](./docs/DEMO_SCRIPT.md)
 
 <br>
 
@@ -36,6 +36,8 @@ Test feature flags per browser tab, catch broken A/B tests before they waste tra
 - 💥 **Rehearse outages** by making Flagsmith "go down" on purpose.
 
 Your app changes **one line** (the Flagsmith API URL). Nothing else.
+
+> **Live site:** the product page is hosted at **https://devproxy-one.vercel.app**. The Workbench itself needs Docker (it runs a real self-hosted Flagsmith with Postgres), so it runs on your machine. See the [quick start](#-quick-start).
 
 ---
 
@@ -243,6 +245,6 @@ CI runs the build and tests on every push.
 
 <div align="center">
 
-Built for **Toggle Wars: The Flagsmith Experimentation Hackathon** · Track 03: Build on Open Source Flagsmith · [MIT License](./LICENSE)
+Built by **Team BioXtreme** for **Toggle Wars: The Flagsmith Experimentation Hackathon** · Track 03: Build on Open Source Flagsmith · [MIT License](./LICENSE)
 
 </div>

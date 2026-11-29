@@ -217,7 +217,7 @@ export function DriftTab({ onToast }: DriftTabProps) {
                             setConfirmProd(false);
                             setSyncModal({ row, sourceEnv: defaultSrc, targetEnv: defaultDst });
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold hover:text-white cursor-pointer bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold hover:text-white cursor-pointer bg-slate-900 hover:bg-[var(--wb-hover)] text-slate-50 border border-slate-700"
                         >
                           <ArrowRightLeft className="w-3 h-3" /> Sync
                         </button>
@@ -301,7 +301,7 @@ export function DriftTab({ onToast }: DriftTabProps) {
             })()}
 
             {syncModal.targetEnv.toLowerCase().includes('prod') && (
-              <label className="flex items-start gap-2 p-3 rounded-md text-xs cursor-pointer bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700">
+              <label className="flex items-start gap-2 p-3 rounded-md text-xs cursor-pointer bg-slate-900 hover:bg-[var(--wb-hover)] text-slate-50 border border-slate-700">
                 <input
                   type="checkbox"
                   checked={confirmProd}

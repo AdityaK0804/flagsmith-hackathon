@@ -3,19 +3,22 @@ import { Button } from "./components/button.jsx";
 import { Toggle } from "./components/toggle.jsx";
 import { HorizonGrid } from "./components/horizon-grid.jsx";
 import { AuditorVisual, DriftVisual, SplitVisual } from "./visuals.jsx";
+import { FeatureGrid } from "./components/feature-grid.jsx";
+import { FooterGlow } from "./components/footer-glow.jsx";
+import { LogoMark } from "./components/logo.jsx";
 
 const REPO = "https://github.com/AdityaK0804/flagsmith-hackathon";
+// When the page is hosted on its own (e.g. Vercel) there is no proxy behind it,
+// so Workbench and demo links point people to run it locally instead.
+const LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname) || window.location.port === "4100";
+const WORKBENCH = LOCAL ? "/_inspector/" : "#start";
+const DEMO = LOCAL ? "/demo/" : REPO;
 const go = (href) => () => {
   window.location.href = href;
 };
 
 function Logo() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
-      <rect x="0.5" y="0.5" width="27" height="27" rx="6" fill="#141518" />
-      <path d="M9 7v14M9 8h9l-2.5 3.5L18 15H9" fill="none" stroke="#F5F5F2" strokeWidth="1.8" strokeLinejoin="round" />
-    </svg>
-  );
+  return <LogoMark size={26} />;
 }
 
 function Check() {
@@ -131,12 +134,13 @@ export default function App() {
         </a>
         <nav aria-label="Main">
           <a href="#features">Features</a>
+          <a href="#everything">Everything</a>
           <a href="#how">How it works</a>
           <a href="#start">Quick start</a>
           <a href={REPO}>GitHub</a>
         </nav>
         <div className="ink">
-          <Button onClick={go("/_inspector/")}>Open Workbench</Button>
+          <Button onClick={go(WORKBENCH)}>{LOCAL ? "Open Workbench" : "Run it locally"}</Button>
         </div>
       </header>
 
@@ -154,7 +158,7 @@ export default function App() {
           </p>
           <div className="hero-actions">
             <span className="ink">
-              <Button onClick={go("/_inspector/")}>Open the Workbench</Button>
+              <Button onClick={go(WORKBENCH)}>{LOCAL ? "Open the Workbench" : "Run it locally"}</Button>
             </span>
             <span className="ghost">
               <Button onClick={go(REPO)}>View on GitHub</Button>
@@ -241,6 +245,8 @@ export default function App() {
         />
       </main>
 
+      <FeatureGrid />
+
       <section id="how" className="how" aria-labelledby="how-h">
         <h2 id="how-h">Three steps. One line of code.</h2>
         <ol>
@@ -272,22 +278,15 @@ export default function App() {
         </div>
         <div className="cta-actions">
           <span className="ink">
-            <Button onClick={go("/_inspector/")}>Open the Workbench</Button>
+            <Button onClick={go(WORKBENCH)}>{LOCAL ? "Open the Workbench" : "Run it locally"}</Button>
           </span>
           <span className="ghost">
-            <Button onClick={go("/demo/")}>See the demo app</Button>
+            <Button onClick={go(DEMO)}>{LOCAL ? "See the demo app" : "View the source"}</Button>
           </span>
         </div>
       </section>
 
-      <footer className="foot">
-        <span className="brand small">
-          <Logo />
-          DevProxy
-        </span>
-        <span>Built for Toggle Wars · Track 03: Build on Open Source Flagsmith · MIT License</span>
-        <a href={REPO}>GitHub</a>
-      </footer>
+      <FooterGlow />
     </div>
   );
 }

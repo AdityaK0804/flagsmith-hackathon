@@ -140,7 +140,7 @@ flagsmith = Flagsmith(
             {totalOverridesCount > 0 && (
               <button
                 onClick={handleShareLink}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium hover:text-white cursor-pointer bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium hover:text-white cursor-pointer bg-slate-900 hover:bg-[var(--wb-hover)] text-slate-50 border border-slate-700"
               >
                 <Share2 className="w-3.5 h-3.5" /> Share Link
               </button>
@@ -154,7 +154,7 @@ flagsmith = Flagsmith(
             {Object.keys(sessionOverrides).length > 0 && (
               <button
                 onClick={() => postApi('/_devproxy/api/overrides/clear', { sessionId: selectedSession })}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer bg-slate-900 hover:bg-[var(--wb-hover)] text-slate-50 border border-slate-700"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Reset Session
               </button>
@@ -373,7 +373,7 @@ flagsmith = Flagsmith(
                           })
                         }
                         title="Commit verified override to self-hosted Flagsmith Development environment"
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:text-white transition cursor-pointer bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:text-white transition cursor-pointer bg-slate-900 hover:bg-[var(--wb-hover)] text-slate-50 border border-slate-700"
                       >
                         <Upload className="w-3.5 h-3.5" /> Push
                       </button>
@@ -393,7 +393,7 @@ flagsmith = Flagsmith(
                           });
                         }}
                         title="Reset override"
-                        className="p-1.5 rounded-lg cursor-pointer bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
+                        className="p-1.5 rounded-lg cursor-pointer bg-slate-900 hover:bg-[var(--wb-hover)] text-slate-50 border border-slate-700"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                       </button>

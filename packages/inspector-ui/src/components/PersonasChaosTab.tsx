@@ -1,3 +1,4 @@
+import { Slider } from './slider';
 import React, { useState } from 'react';
 import { Plus, Users, WifiOff } from 'lucide-react';
 import type { ProxyStateSnapshot } from '../types';
@@ -259,14 +260,13 @@ export function PersonasChaosTab({
               <span className="text-slate-400">Injected Latency</span>
               <span className="font-mono text-slate-200">{state.chaos.latencyMs} ms</span>
             </div>
-            <input
-              type="range"
+            <Slider
+              label="Injected latency"
               min={200}
               max={5000}
               step={200}
               value={state.chaos.latencyMs}
-              onChange={(e) => postApi('/_devproxy/api/chaos', { latencyMs: Number(e.target.value) })}
-              className="w-full accent-indigo-500"
+              onChange={(v) => postApi('/_devproxy/api/chaos', { latencyMs: v })}
             />
           </div>
 
@@ -277,14 +277,13 @@ export function PersonasChaosTab({
                 {Math.round(state.chaos.failureRate * 100)}%
               </span>
             </div>
-            <input
-              type="range"
-              min={0.1}
-              max={1}
-              step={0.1}
-              value={state.chaos.failureRate}
-              onChange={(e) => postApi('/_devproxy/api/chaos', { failureRate: Number(e.target.value) })}
-              className="w-full accent-rose-500"
+            <Slider
+              label="Flaky error rate"
+              min={10}
+              max={100}
+              step={10}
+              value={Math.round(state.chaos.failureRate * 100)}
+              onChange={(v) => postApi('/_devproxy/api/chaos', { failureRate: v / 100 })}
             />
           </div>
         </div>

@@ -67,76 +67,100 @@ export function buildWidgetScript(fallbackOrigin: string): string {
   var style = document.createElement('style');
   style.textContent = \`
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    :host { all: initial; }
     .pill {
       display: inline-flex; align-items: center; gap: 8px;
-      background: linear-gradient(135deg, #0f172a, #1e1b4b);
-      color: #f8fafc; border: 1px solid rgba(129, 140, 248, 0.45);
-      border-radius: 9999px; padding: 9px 14px; font-size: 12px; font-weight: 600;
-      cursor: pointer; box-shadow: 0 10px 28px rgba(0,0,0,0.42);
-      transition: transform .15s ease, box-shadow .15s ease;
+      background: #ffffff; color: #141518;
+      border: 1px solid #e4e4de; border-radius: 10px; padding: 8px 12px 8px 10px;
+      font: 600 12.5px/1 Inter, ui-sans-serif, system-ui, sans-serif;
+      cursor: pointer; box-shadow: 0 1px 2px rgba(20,21,24,.06), 0 8px 24px -8px rgba(20,21,24,.22);
+      transition: transform 150ms cubic-bezier(0.23,1,0.32,1), box-shadow 150ms;
     }
-    .pill:hover { transform: translateY(-1px); box-shadow: 0 14px 32px rgba(99,102,241,0.35); }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
-    .dot.warn { background: #fbbf24; }
-    .dot.crit { background: #f87171; }
+    .pill:hover { box-shadow: 0 1px 2px rgba(20,21,24,.08), 0 12px 28px -8px rgba(20,21,24,.28); }
+    .pill:active { transform: scale(0.97); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #17803d; }
+    .dot.warn { background: #b7791f; }
+    .dot.crit { background: #c0352b; }
     .badge {
-      background: rgba(99,102,241,0.28); color: #c7d2fe;
-      padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-family: ui-monospace, monospace;
+      background: #f1f1ec; color: #3f4249; border-radius: 5px;
+      padding: 3px 6px; font: 500 11px/1 "IBM Plex Mono", ui-monospace, monospace;
     }
     .override-badge {
-      background: #f59e0b; color: #111827;
-      padding: 2px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      background: #141518; color: #fff; border-radius: 5px;
+      padding: 3px 6px; font: 600 11px/1 Inter, sans-serif;
     }
     .panel {
-      width: 376px; max-height: 550px; display: flex; flex-direction: column;
-      background: #0f172a; color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 14px;
-      box-shadow: 0 22px 50px rgba(0,0,0,0.58); overflow: hidden; margin-bottom: 10px;
+      width: 360px; max-height: 560px; display: flex; flex-direction: column;
+      background: #ffffff; color: #141518;
+      font: 400 13px/1.45 Inter, ui-sans-serif, system-ui, sans-serif;
+      border: 1px solid #e4e4de; border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(20,21,24,.06), 0 24px 48px -16px rgba(20,21,24,.28);
+      overflow: hidden; margin-bottom: 10px;
     }
     .header {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 14px; background: #1e293b; border-bottom: 1px solid rgba(148,163,184,0.16);
+      padding: 12px 14px; border-bottom: 1px solid #ececE6; background: #fbfbf9;
     }
-    .title { font-size: 13px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .title { font-size: 13.5px; font-weight: 600; color: #141518; display: flex; align-items: center; gap: 8px; letter-spacing: -0.01em; }
     .close-btn {
-      background: transparent; border: none; color: #94a3b8; cursor: pointer; font-size: 16px; padding: 2px 6px;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 7px;
+      background: transparent; border: none; color: #6b6e76; cursor: pointer; font-size: 16px;
     }
-    .close-btn:hover { color: #fff; }
-    .body { padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .close-btn:hover { background: #f1f1ec; color: #141518; }
+    .body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
     .section-label {
-      font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: #94a3b8; font-weight: 700; margin-bottom: 6px;
+      font: 500 11px/16px "IBM Plex Mono", ui-monospace, monospace; color: #8a8a8a; margin-bottom: 6px;
+      text-transform: none; letter-spacing: 0;
     }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     select, input[type="text"] {
-      width: 100%; background: #1e293b; color: #f8fafc; border: 1px solid #334155;
-      border-radius: 7px; padding: 6px 8px; font-size: 12px; outline: none;
+      width: 100%; height: 34px; background: #fff; color: #141518; border: 1px solid #d4d4cc;
+      border-radius: 8px; padding: 0 10px; font: 400 12.5px Inter, sans-serif; outline: none;
     }
-    select:focus, input[type="text"]:focus { border-color: #818cf8; }
+    select:focus, input[type="text"]:focus { border-color: #141518; box-shadow: 0 0 0 3px rgba(20,21,24,.08); }
     .flag-card {
-      background: #1e293b; border: 1px solid #334155; border-radius: 9px; padding: 9px 10px;
-      display: flex; flex-direction: column; gap: 6px;
+      background: #fff; border: 1px solid #ececE6; border-radius: 10px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .flag-card.overridden { border-color: #f59e0b; background: rgba(245,158,11,0.08); }
-    .flag-name { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 600; color: #f8fafc; }
-    .btn { border: none; border-radius: 6px; padding: 5px 9px; font-size: 11px; font-weight: 600; cursor: pointer; }
-    .btn-on { background: #10b981; color: #052e16; }
-    .btn-off { background: #475569; color: #f8fafc; }
-    .btn-reset { background: transparent; color: #fbbf24; border: 1px solid rgba(251,191,36,0.4); }
-    .btn-chaos { background: #ef4444; color: #fff; }
-    .btn-subtle { background: #334155; color: #e2e8f0; }
+    .flag-card.overridden { border-color: #141518; background: #fbfbf9; }
+    .flag-name { font: 500 12px/1.3 "IBM Plex Mono", ui-monospace, monospace; color: #141518; }
+    .btn {
+      border: none; border-radius: 7px; padding: 0 10px; height: 28px;
+      font: 500 12px/1 Inter, sans-serif; cursor: pointer;
+      transition: transform 150ms cubic-bezier(0.23,1,0.32,1);
+    }
+    .btn:active { transform: scale(0.97); }
+    /* ON / OFF render as switches */
+    .btn-on, .btn-off {
+      position: relative; width: 40px; height: 23px; padding: 0; border-radius: 999px;
+      font-size: 0; color: transparent; transition: background-color 150ms cubic-bezier(0.23,1,0.32,1);
+    }
+    .btn-on { background: #17803d; }
+    .btn-off { background: #d6d6d2; }
+    .btn-on::after, .btn-off::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%;
+      background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25);
+      transition: transform 200ms cubic-bezier(0.23,1,0.32,1);
+    }
+    .btn-on::after { transform: translateX(17px); }
+    .btn-reset { background: #fff; color: #141518; box-shadow: inset 0 0 0 1px #d4d4cc; }
+    .btn-chaos { background: #b42318; color: #fff; }
+    .btn-subtle { background: #f1f1ec; color: #141518; }
     .chips { display: flex; flex-wrap: wrap; gap: 4px; }
     .chip {
-      background: #0f172a; color: #cbd5e1; border: 1px solid #334155;
-      border-radius: 5px; padding: 2px 6px; font-size: 10.5px; font-family: ui-monospace, monospace; cursor: pointer;
+      background: #f6f6f2; color: #3f4249; border: 1px solid #ececE6;
+      border-radius: 6px; padding: 3px 7px; font: 400 11px/1.3 "IBM Plex Mono", ui-monospace, monospace; cursor: pointer;
     }
-    .chip:hover { border-color: #818cf8; color: #fff; }
+    .chip:hover { border-color: #141518; color: #141518; }
     .footer {
-      padding: 10px 14px; background: #1e293b; border-top: 1px solid rgba(148,163,184,0.16);
-      display: flex; align-items: center; justify-content: space-between; font-size: 11.5px;
+      padding: 10px 14px; background: #fbfbf9; border-top: 1px solid #ececE6;
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #3f4249;
     }
-    .footer a { color: #818cf8; text-decoration: none; font-weight: 600; }
+    .footer a { color: #141518; text-decoration: none; font-weight: 600; }
     .footer a:hover { text-decoration: underline; }
-    .muted { color: #94a3b8; font-size: 11px; }
+    .muted { color: #6b6e76; font-size: 11.5px; }
+    @media (prefers-reduced-motion: reduce) { .btn-on::after, .btn-off::after, .pill, .btn { transition: none; } }
   \`;
   shadow.appendChild(style);
 
@@ -187,7 +211,7 @@ export function buildWidgetScript(fallbackOrigin: string): string {
 
       // Persona selector
       var pWrap = document.createElement('div');
-      pWrap.innerHTML = '<div class="section-label">Persona Impersonation (This Tab)</div>';
+      pWrap.innerHTML = '<div class="section-label">Persona for this tab</div>';
       var pSelect = document.createElement('select');
       var optNone = document.createElement('option');
       optNone.value = '';
@@ -213,11 +237,11 @@ export function buildWidgetScript(fallbackOrigin: string): string {
       // Chaos toggle
       var cWrap = document.createElement('div');
       cWrap.className = 'row';
-      cWrap.innerHTML = '<div><div class="section-label" style="margin:0">Chaos / Offline Mode</div><div class="muted">Test SDK defaultFlags fallback</div></div>';
+      cWrap.innerHTML = '<div><div class="section-label" style="margin:0">Simulate an outage</div><div class="muted">Checks your defaultFlags fallback</div></div>';
       var cBtn = document.createElement('button');
       var chaosOn = s.chaos && s.chaos.enabled;
       cBtn.className = 'btn ' + (chaosOn ? 'btn-chaos' : 'btn-subtle');
-      cBtn.textContent = chaosOn ? 'Offline: ON' : 'Offline: OFF';
+      cBtn.textContent = chaosOn ? 'Outage on' : 'Outage off';
       cBtn.onclick = function () {
         api('/_devproxy/api/chaos', 'POST', { enabled: !chaosOn, mode: 'offline' }).then(function () { emitChange(); });
       };
@@ -229,7 +253,7 @@ export function buildWidgetScript(fallbackOrigin: string): string {
       var fHeader = document.createElement('div');
       fHeader.className = 'row';
       fHeader.style.marginBottom = '6px';
-      fHeader.innerHTML = '<div class="section-label" style="margin:0">Tab Flag Overrides (' + overrideCount + ')</div>';
+      fHeader.innerHTML = '<div class="section-label" style="margin:0">Flag overrides for this tab (' + overrideCount + ')</div>';
       if (overrideCount > 0) {
         var clearBtn = document.createElement('button');
         clearBtn.className = 'btn btn-reset';
@@ -312,7 +336,7 @@ export function buildWidgetScript(fallbackOrigin: string): string {
 
       var footer = document.createElement('div');
       footer.className = 'footer';
-      footer.innerHTML = '<span class="muted">Health: <strong style="color:#fff">' + score + '/100</strong></span>' +
+      footer.innerHTML = '<span class="muted">Health: <strong style="color:#141518">' + score + '/100</strong></span>' +
         '<a href="' + PROXY_ORIGIN + '/_inspector/" target="_blank" rel="noreferrer">Open Workbench ↗</a>';
       panel.appendChild(footer);
 

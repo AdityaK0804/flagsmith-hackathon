@@ -327,3 +327,4 @@ code, pre { font-family: var(--mono); }
 .mrow code { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mhead { font-family: inherit; font-size: 12px; font-weight: 600; color: var(--dh-muted); background: #f6f6f2; }
 .hot { background: #fbf3e4; color: #7f4d06; font-weight: 500; box-shadow: inset 2px 0 0 #b7791f; }
+.dh-features { --dh-accent: #141518; --dh-on-accent: #ffffff; --surface: #ffffff; }

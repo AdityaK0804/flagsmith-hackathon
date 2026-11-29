@@ -135,18 +135,154 @@
   body {
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01";
-    background: #f5f5f2;
-    color: #141518;
+    background: var(--color-slate-950);
+    color: var(--color-slate-50);
     -webkit-font-smoothing: antialiased;
   }
   ::selection {
-    background: #d4d4cc;
+    background: var(--color-slate-700);
   }
   :focus-visible {
-    outline: 2px solid #141518;
+    outline: 2px solid var(--color-slate-50);
     outline-offset: 2px;
   }
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Sidebar tokens (light) */
+:root {
+  --wb-side: #fbfbf9;
+  --wb-hover: #f0f0eb;
+  --dh-accent: #3f4249;
+  --dh-on-accent: #ffffff;
+  --dh-fg: #141518;
+  --dh-muted: #565961;
+  --dh-faint: #8b8d88;
+}
+.wb-side { background: var(--wb-side); }
+.wb-logo-bg { fill: var(--color-slate-50); }
+.wb-logo-fg { stroke: var(--color-slate-950); fill: none; }
+.wb-logo-dot { fill: var(--color-slate-950); }
+
+/* Dark mode: same tokens, graphite night palette (no blue-slate, no purple) */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --wb-side: #18191c;
+  --wb-hover: #24262b;
+  --dh-accent: #5e6168;
+  --dh-on-accent: #ffffff;
+  --dh-fg: #f2f2ef;
+  --dh-muted: #a3a5ac;
+  --dh-faint: #7b7d82;
+
+  --color-slate-50: #f2f2ef;
+  --color-slate-100: #ececE8;
+  --color-slate-200: #dcdcd7;
+  --color-slate-300: #bdbeb9;
+  --color-slate-400: #a1a39e;
+  --color-slate-500: #8a8c87;
+  --color-slate-600: #64666c;
+  --color-slate-700: #3a3c42;
+  --color-slate-800: #2b2d32;
+  --color-slate-900: #1e1f23;
+  --color-slate-950: #141518;
+
+  --color-indigo-50: #f2f2ef;
+  --color-indigo-100: #f2f2ef;
+  --color-indigo-200: #e6e6e1;
+  --color-indigo-300: #e6e6e1;
+  --color-indigo-400: #d6d6d0;
+  --color-indigo-500: #7b7d82;
+  --color-indigo-600: #4a4d55;
+  --color-indigo-700: #3f4249;
+  --color-indigo-800: #5e6168;
+  --color-indigo-900: #24262b;
+  --color-indigo-950: #24262b;
+  --color-violet-200: #e6e6e1;
+  --color-violet-300: #e6e6e1;
+  --color-violet-400: #d6d6d0;
+  --color-violet-500: #7b7d82;
+  --color-violet-600: #4a4d55;
+  --color-violet-900: #24262b;
+  --color-violet-950: #24262b;
+  --color-fuchsia-200: #e6e6e1;
+  --color-fuchsia-300: #e6e6e1;
+  --color-fuchsia-500: #7b7d82;
+  --color-fuchsia-600: #4a4d55;
+
+  --color-sky-200: #9cc0ff;
+  --color-sky-300: #7aa8f7;
+  --color-sky-400: #6ea0f5;
+  --color-sky-500: #4c86ec;
+  --color-sky-600: #3b74d9;
+  --color-blue-300: #7aa8f7;
+  --color-blue-400: #6ea0f5;
+  --color-blue-500: #4c86ec;
+  --color-blue-600: #3b74d9;
+
+  --color-emerald-100: #a8e6bd;
+  --color-emerald-200: #a8e6bd;
+  --color-emerald-300: #7fd59d;
+  --color-emerald-400: #6fcf8f;
+  --color-emerald-500: #34a35c;
+  --color-emerald-600: #23864a;
+  --color-emerald-700: #1d6e3d;
+  --color-emerald-900: #12301e;
+  --color-emerald-950: #12301e;
+
+  --color-amber-100: #f7d9a6;
+  --color-amber-200: #f7d9a6;
+  --color-amber-300: #f2c27a;
+  --color-amber-400: #f0b45a;
+  --color-amber-500: #c98a2b;
+  --color-amber-600: #b07a24;
+  --color-amber-900: #33260f;
+  --color-amber-950: #33260f;
+
+  --color-rose-100: #ffc2b8;
+  --color-rose-200: #ffc2b8;
+  --color-rose-300: #ffa293;
+  --color-rose-400: #ff8a7a;
+  --color-rose-500: #d2453a;
+  --color-rose-600: #c0352b;
+  --color-rose-900: #3a1714;
+  --color-rose-950: #3a1714;
+
+  --color-orange-300: #f2a066;
+  --color-orange-400: #e8874a;
+  --color-orange-500: #e07b35;
+}
+
+/* SideNav: clearer hierarchy for the Workbench */
+.wb-side .dh-sidenav { font-size: 14px; }
+.wb-side .dh-sidenav p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 8px;
+  color: var(--dh-faint);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.wb-side .dh-sidenav p::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-slate-800);
+}
+.wb-side .dh-sidenav > div:not(:first-child) > p { padding-top: 22px; }
+.wb-side .dh-sidenav a { height: 38px; font-weight: 500; color: var(--color-slate-300); }
+.wb-side .dh-sidenav a[aria-current] { color: var(--dh-on-accent); }
+.wb-side .dh-sidenav[data-ready]::before { height: 38px; }
+.wb-side .dh-sidenav b { font-size: 11px; padding: 1px 6px; }
+.wb-navlabel { display: inline-flex; align-items: center; gap: 10px; }
+.wb-navicon { width: 16px; height: 16px; opacity: 0.7; flex: none; }
+.dh-sidenav a[aria-current] .wb-navicon { opacity: 1; }
+@media (pointer: coarse) {
+  .wb-side .dh-sidenav a, .wb-side .dh-sidenav[data-ready]::before { height: 44px; }
 }

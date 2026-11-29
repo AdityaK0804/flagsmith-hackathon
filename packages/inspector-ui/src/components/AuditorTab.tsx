@@ -67,21 +67,21 @@ export function AuditorTab({ audit, postApi, onToast }: AuditorTabProps) {
           <button
             onClick={() => void runSim('unstable', 'Triggered Unstable ID bug')}
             disabled={Boolean(busy)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50 bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50 bg-slate-900 hover:bg-[var(--wb-hover)] text-slate-50 border border-slate-700"
           >
             <Bug className="w-3.5 h-3.5" /> Unstable ID bug
           </button>
           <button
             onClick={() => void runSim('typo', 'Triggered Event Name Typo + Orphan ID')}
             disabled={Boolean(busy)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50 bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50 bg-slate-900 hover:bg-[var(--wb-hover)] text-slate-50 border border-slate-700"
           >
             <ZapOff className="w-3.5 h-3.5" /> Event typo bug
           </button>
           <button
             onClick={() => void runSim('srm', 'Triggered Sample Ratio Mismatch (SRM)')}
             disabled={Boolean(busy)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50 bg-slate-900 hover:bg-[#F0F0EB] text-slate-50 border border-slate-700"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50 bg-slate-900 hover:bg-[var(--wb-hover)] text-slate-50 border border-slate-700"
           >
             <Scale className="w-3.5 h-3.5" /> SRM skew bug
           </button>
